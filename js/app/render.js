@@ -791,6 +791,8 @@ setTimeout(()=>{ if(booting){ booting=false; render(); } },10000);
     if(me){welcomed=true;atHome=true;}
   }
   if(rec)lsSet("cur",rec.id);
+  /* after the boys are in, never racing them */
+  if(typeof dzPull==="function")setTimeout(dzPull,2500);
   if(booting){
     booting=false;
     if(!AUTH.configured&&!learners.length&&!store.failed&&!welcomed&&!subView){

@@ -668,6 +668,8 @@ function buildTabs(){
   const lsw=$("#langsw");if(lsw){lsw.hidden=false;lsw.setAttribute("dir",d);}
   $("#lang-yi").setAttribute("aria-pressed",lang==="yi"?"true":"false");
   $("#lang-en").setAttribute("aria-pressed",lang==="en"?"true":"false");
+  if(typeof dzTabs==="function")dzTabs();
+  if(typeof dzButton==="function")dzButton();
 }
 $("#lang-yi").onclick=()=>{lang="yi";lsSet("lang","yi");try{localStorage.setItem("sb_lang","yi");}catch(e){}render();};
 $("#lang-en").onclick=()=>{lang="en";try{localStorage.setItem("sb_lang","en");}catch(e){}render();};

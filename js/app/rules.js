@@ -1133,6 +1133,7 @@ function viewHome(){
   }
   host.appendChild(g);
   host.appendChild(homePaths());
+  if(typeof dzHome==="function")setTimeout(dzHome,0);
   if(rec&&!rec.guest&&!FX.hero){
     const totals=allWords().reduce((n,w)=>{
       const d=rec.skills["w_"+w.k];if(d&&d.m)n.done++;else if(d&&d.a)n.started++;return n;
