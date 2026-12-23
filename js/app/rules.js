@@ -1052,18 +1052,32 @@ function viewHome(){
   /* learnerBar returns just the confirm row while one of these is set */
   if((renAsk||delAsk)&&rec&&!rec.guest)host.appendChild(learnerBar());
 
+  /* a small progress bar in front - not the main thing */
+  if(rec&&typeof PATHS!=="undefined"){
+    let tot=0,dn=0;
+    Object.keys(PATHS).forEach(k=>{const P=PATHS[k],sets=P.sets();
+      sets.forEach((s,i)=>{tot++;if(pathLevelState(P,sets,i).done)dn++;});});
+    const pg=el("div","homeProg");
+    pg.appendChild(el("span","hpl",yi?"מיין גאַנצער פאָרשריט":"My progress"));
+    const bar=el("span","hpbar"),f=el("i");f.style.width=(tot?Math.round(100*dn/tot):0)+"%";bar.appendChild(f);pg.appendChild(bar);
+    pg.appendChild(el("span","hpn",dn+" / "+tot+(yi?" לעוועלס":" levels")));
+    host.appendChild(pg);
+  }
   const g=el("div","doors");
   const choices=[];
   const door=(cls,t,sub,fn,off,prog)=>{
-    if(["d1","d4","d5"].includes(cls))choices.push({fn,t,pct:prog?prog.pct:0});
-    const main=cls==="d1";
+    if(["dw","d1","d4","d5"].includes(cls))choices.push({fn,t,pct:prog?prog.pct:0});
+    /* no main thing - his call, 2026-12-23: My words stands with the others */
+    const main=false;
     const b=el("button","unit door "+cls);b.type="button";
     if(off)b.disabled=true;
     if(main){
       b.appendChild(studioBook());
       b.appendChild(el("span","unitLevel",tr().lvl+" "+VSETS[wl].n));
     }else{
-      b.appendChild(studioTile(cls));
+      if(cls==="dw"){const ta=el("span","tileArt dwArt");ta.setAttribute("aria-hidden","true");
+        ta.appendChild(svg(BANDS[1].icon));b.appendChild(ta);}
+      else b.appendChild(studioTile(cls));
       const a=studioIcon(off?"check":"arrow");a.classList.add("tileArrow");b.appendChild(a);
     }
     b.appendChild(el("span","unitTitle",t));
@@ -1089,10 +1103,9 @@ function viewHome(){
   let nWeak=0;
   try{[1,2,V_AFFIX,3,4].forEach(v=>{nWeak+=revWeakIds(v).length;});}
   catch(e){nWeak=allWords().filter(isHardWord).length;}
-  door("d1",tr().homeLesson,
-    (yi?"לערן דעם טייטש פון ווערטער אין חומש":"Learn the meanings of words in Chumash"),
-    ()=>{atHome=false;fromHome=true;view=1;vwMode="quiz";vwReview=false;
-      vsSel=[wl];buildMq(true);lessonOn=!!(mq&&mq.length);render();},false,
+  door("dw",tr().homeLesson,
+    (yi?"טייטש פון ווערטער":"Word meanings")+" \u00b7 "+tr().lvl+" "+VSETS[wl].n,
+    ()=>{openPath("words");},false,
     rec&&!rec.guest?lvlProg(VSETS[wl].words.map(w=>"w_"+w.k),VSETS[wl].n,
       wl>0&&levelDone(VSETS,st=>st.words.map(w=>"w_"+w.k),wl-1)?VSETS[wl-1].n:null,VSETS.length):null);
   door("d4",tr().homeRoot,
