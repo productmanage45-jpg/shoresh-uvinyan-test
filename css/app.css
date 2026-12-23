@@ -3337,3 +3337,19 @@ body.dzon .wrap{margin-inline-end:min(380px,0px)}
 .dzwide{width:100%;margin-top:14px}
 .dzrange{display:flex;align-items:center;gap:12px}.dzrange input{flex:1}.dzrange b{min-width:52px;text-align:end}
 .dzfoot{padding:12px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem;font-weight:600}
+
+/* ---------- home: no main thing (2026-12-23) ----------
+   four cards of one size, and a slim progress bar in front */
+.hostsec .doors{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:980px){.hostsec .doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.hostsec .doors{grid-template-columns:minmax(0,1fr)}}
+.unit.dw{--tint:#e8ecff;--tone:#4335c9}
+.unit .dwArt{display:grid;place-items:center}
+.unit .dwArt svg{width:36px;height:36px;fill:#4f6ee8}
+.homeProg{display:flex;align-items:center;gap:14px;margin:4px 0 16px;padding:12px 18px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--line)}
+.homeProg .hpl{font:700 .92rem var(--f-ui);color:var(--ink);white-space:nowrap}
+.homeProg .hpbar{flex:1;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.homeProg .hpbar i{display:block;height:100%;border-radius:99px;background:var(--accent);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.homeProg .hpn{font:700 .85rem var(--f-ui);color:var(--muted);white-space:nowrap}
