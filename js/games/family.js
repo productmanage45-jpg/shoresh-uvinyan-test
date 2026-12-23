@@ -51,7 +51,7 @@ function gameFamily(){
   const ctl=el("div","chiprow");
   const cb=el("button","pbtn",tr().gClockOn);cb.type="button";
   cb.setAttribute("aria-pressed",mClock?"true":"false");
-  cb.onclick=()=>{mClock=!mClock;lsSet("mclock",mClock);G=null;render();};
+  cb.onclick=()=>{mClock=!mClock;lsSet("mclock",mClock);gStop();render();};
   ctl.appendChild(cb);host.appendChild(ctl);
   const bar=el("div","timerbar");const fill=el("i");bar.appendChild(fill);
   if(mClock)host.appendChild(bar);
@@ -155,7 +155,8 @@ function gameFamily(){
     tree.appendChild(sv);
   }
   function round(){
-    const R=roots[(Math.random()*roots.length)|0];
+    const pool=roots.length>1?roots.filter(r=>r!==G.R):roots;
+    const R=pool[(Math.random()*pool.length)|0];
     const good=shuffle(by[R].slice()).slice(0,Math.min(4,by[R].length));
     const used={};good.forEach(w=>used[canonHe(w.t)]=1);
     /* the wrong ones are worth more when some of them share a letter or two
@@ -182,56 +183,45 @@ function gameFamily(){
   function flash(txt,cls){
     const f=el("div","fflash "+(cls||""),txt);
     tree.appendChild(f);
-    setTimeout(()=>{try{f.remove();}catch(e){}},900);
+    arcDelay(()=>{try{f.remove();}catch(e){}},900);
   }
   function tap(t,b){
     if(G.lock||b.disabled)return;
     b.disabled=true;
     if(t.ok){
       b.classList.add("hit");
-      mark(["r_"+G.R],true);
+      mark(["r_"+G.R],true);arcHit(true,b);
       G.found++;G.score+=1;G.words.push(t.w.t);paintTree();
       beep(620+G.found*60,.11,"triangle",.12);
       pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
       if(G.found>=G.need){
         G.lock=true;G.done++;G.run++;if(G.run>G.best)G.best=G.run;
-        let add=Math.min(G.run,5);
-        if(G.clean){add+=3;flash(tr().fPerfect,"good");}
+        if(G.clean){
+          if(G.run%2===0&&G.lives<3){G.lives++;paintLives();flash("+1 ♥","good");}
+          else flash(tr().fPerfect,"good");
+        }
         pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
         paintGoal();paintChain();confetti(G.clean?44:26);
-        setTimeout(()=>{if(!G||G.over)return;if(G.done>=GOAL){finish();return;}round();},880);
+        arcDelay(()=>{if(!G||G.over)return;if(G.done>=GOAL){finish();return;}round();},880);
       }
     }else{
       b.classList.add("miss");
-      mark(["r_"+G.R],false);
+      mark(["r_"+G.R],false);arcHit(false);
       G.run=0;G.clean=false;G.lives--;
       paintChain();paintLives();sBad();
-      if(G.lives<=0){G.lock=true;setTimeout(()=>finish(),520);}
+      if(G.lives<=0){G.lock=true;arcDelay(()=>finish(),520);}
     }
   }
   function finish(){
     if(!G||G.over)return;
-    const sc=G.score;G.over=true;
-    if(G.tick)clearInterval(G.tick);
-    const best=gSaveBest("family",sc);
-    sWin();confetti(90);
-    host.innerHTML="";
-    host.appendChild(gameHead(tr().gFamily));
-    const c=el("div","card"),box=el("div","gover");
-    box.appendChild(el("div","num",String(sc)));
-    box.appendChild(el("div","lbl",G.done+" "+tr().fFams+" · "+tr().gChain+" ×"+G.best));
-    if(best)box.appendChild(el("div","newbest",tr().gNewBest));
-    else box.appendChild(el("div","lbl",tr().gBest+": "+gBest("family")));
-    const again=el("button","btn",tr().gAgain);again.type="button";
-    again.onclick=()=>{G=null;sStart();render();};
-    box.appendChild(again);c.appendChild(box);host.appendChild(c);
+    gameOver("family",G.score,G.done+" "+tr().fFams+" · "+tr().gChain+" ×"+G.best);
   }
   round();paintGoal();paintLives();
   if(mClock){
     fill.style.width="100%";
     const myG=G;              /* this timer belongs to THIS game only */
     G.tick=setInterval(()=>{
-      if(G!==myG||G.over)return;
+      if(G!==myG||G.over||G.paused)return;
       G.left--;fill.style.width=(100*G.left/SECS)+"%";
       bar.className="timerbar"+(G.left<=12?" low":"");
       if(G.left<=5&&G.left>0)sTick();

@@ -85,7 +85,7 @@ function gameMatch(){
   const ctl=el("div","chiprow");
   const cb=el("button","pbtn",tr().gClockOn);cb.type="button";
   cb.setAttribute("aria-pressed",mClock?"true":"false");
-  cb.onclick=()=>{mClock=!mClock;lsSet("mclock",mClock);G=null;render();};
+  cb.onclick=()=>{mClock=!mClock;lsSet("mclock",mClock);gStop();render();};
   ctl.appendChild(cb);host.appendChild(ctl);
 
   const bar=el("div","timerbar");const fill=el("i");bar.appendChild(fill);
@@ -131,6 +131,56 @@ function gameMatch(){
   G={score:0,done:0,run:0,best:0,pickA:null,pickB:null,lock:false,
      left:SECS,tick:0,slots:[],open:0};
 
+  /* Drawing a connection and tapping the two ends share the same judge. */
+  const owner=G;
+  const hint=el("div","matchHelp",arcText("ציע אַ שטריך אָדער דריק אויף צוויי פּאַסיקע ווערטער.","Drag a line or tap two matching tiles."));
+  ctl.appendChild(hint);
+  let drag=null,blockClick=false;
+  board.addEventListener("click",e=>{
+    if(blockClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();blockClick=false;}
+  },true);
+  board.addEventListener("pointerdown",e=>{
+    blockClick=false;
+    const origin=e.target.closest(".mtile");
+    if(!origin||G!==owner||G.lock||G.paused||G.over||!e.isPrimary||e.button!==0||origin.classList.contains("tied"))return;
+    drag={origin,x:e.clientX,y:e.clientY,id:e.pointerId};
+  });
+  board.addEventListener("pointermove",e=>{
+    if(!drag||e.pointerId!==drag.id||G!==owner||G.over||G.paused)return;
+    const d=drag;if(!d.line&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<9)return;
+    const box=board.getBoundingClientRect();
+    if(!d.line){
+      board.setPointerCapture(e.pointerId);
+      d.line=document.createElementNS("http://www.w3.org/2000/svg","path");
+      d.line.setAttribute("class","drawLink");
+      d.origin.classList.add("dragging");
+      wires.setAttribute("viewBox","0 0 "+box.width+" "+box.height);wires.appendChild(d.line);
+    }
+    const rect=d.origin.getBoundingClientRect();
+    const startX=(rect.left<box.left+box.width/2?rect.right:rect.left)-box.left;
+    const startY=rect.top+rect.height/2-box.top;
+    const x=e.clientX-box.left,y=e.clientY-box.top,mid=(startX+x)/2;
+    d.line.setAttribute("d","M"+startX+" "+startY+" C"+mid+" "+startY+" "+mid+" "+y+" "+x+" "+y);
+    const over=document.elementFromPoint(e.clientX,e.clientY)?.closest(".mtile");
+    if(d.end)d.end.classList.remove("dragging");
+    d.end=over&&board.contains(over)&&over.parentNode!==d.origin.parentNode&&!over.classList.contains("tied")?over:null;
+    if(d.end)d.end.classList.add("dragging");
+  });
+  function release(e){
+    if(!drag||drag.id!==e.pointerId)return;
+    const d=drag;drag=null;
+    if(!d.line)return;
+    blockClick=true;d.line.remove();d.origin.classList.remove("dragging");
+    if(d.end)d.end.classList.remove("dragging");
+    if(e.type!=="pointerup"||G!==owner||G.lock||G.over||G.paused)return;
+    const end=document.elementFromPoint(e.clientX,e.clientY)?.closest(".mtile");
+    if(!end||!board.contains(end)||end.parentNode===d.origin.parentNode||end.classList.contains("tied"))return;
+    if(G.pickA)G.pickA.el.classList.remove("on");
+    if(G.pickB)G.pickB.el.classList.remove("on");
+    G.pickA=G.pickB=null;
+    d.origin.onclick();end.onclick();
+  }
+  ["pointerup","pointercancel","lostpointercapture"].forEach(evt=>board.addEventListener(evt,release));
   function paintGoal(){pGoal.textContent=G.done+" / "+GOAL+" "+tr().gGoal;}
   function paintChain(){
     if(G.run<2){chain.hidden=true;return;}
@@ -143,7 +193,7 @@ function gameMatch(){
     b.onclick=()=>tap(b,slot,side);
     /* drop the entry class once it has played, so nothing on the board
        carries a mark that says "I am new" */
-    setTimeout(()=>b.classList.remove("arrive"),400);
+    arcDelay(()=>b.classList.remove("arrive"),400);
     return b;
   }
   /* Deal a whole fresh board at once, the way Duolingo does.
@@ -163,11 +213,11 @@ function gameMatch(){
     /* each column shuffled on its own, so no row lines up with its answer */
     shuffle(G.slots.slice()).forEach(sl=>{const e=tile(sl,"a");sl.ea=e;colA.appendChild(e);});
     shuffle(G.slots.slice()).forEach(sl=>{const e=tile(sl,"b");sl.eb=e;colB.appendChild(e);});
-    G.open=pairs.length;
+    G.open=pairs.length;G.missedBoard=false;
     return true;
   }
   function tap(b,slot,side){
-    if(G.lock||b.classList.contains("gone"))return;
+    if(G.lock||b.classList.contains("gone")||b.classList.contains("tied"))return;
     const cur=side==="a"?G.pickA:G.pickB;
     if(cur&&cur.el===b){b.classList.remove("on");if(side==="a")G.pickA=null;else G.pickB=null;return;}
     if(cur)cur.el.classList.remove("on");
@@ -178,7 +228,7 @@ function gameMatch(){
   function judge(){
     const A=G.pickA,B=G.pickB,ok=A.slot===B.slot;
     G.lock=true;
-    mark(A.slot.p.sk,ok);
+    mark(A.slot.p.sk,ok);arcHit(ok,B.el);if(!ok){G.missedBoard=true;rememberMiss({q:A.slot.p.a,right:A.slot.p.b,opts:G.slots.map(s=>s.p.b)});}
     if(ok){
       A.el.className="mtile pop";B.el.className="mtile pop";
       const ea=A.el,eb=B.el;
@@ -191,18 +241,22 @@ function gameMatch(){
         try{ const he=(ea.textContent===A.slot.p.a)?ea:(eb.textContent===A.slot.p.a?eb:null);
              if(he){he.textContent="";he.appendChild(wordSpans(pw,roleArr(pw)));} }catch(e){}
       }
-      setTimeout(()=>{if(!G||G.over)return;
+      arcDelay(()=>{if(!G||G.over)return;
         ea.className="mtile tied";eb.className="mtile tied";
         drawWire(ea,eb);},330);
       G.run++;if(G.run>G.best)G.best=G.run;
       G.score+=1;          /* a run is worth up to five a pair */
       G.done++;G.open--;
+      if(!G.open&&!G.missedBoard){
+        if(mClock)G.left=Math.min(SECS,G.left+5);
+        arcadeToast(arcText("אַ גאַנצע ברעט אָן טעותים!","Perfect board!")+(mClock?" +5s":""));sWin();
+      }
       pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
       paintGoal();paintChain();
       beep(620+Math.min(G.run,6)*70,.12,"triangle",.13);
       if(G.run>=3)confetti(18);
       G.pickA=null;G.pickB=null;
-      setTimeout(()=>{
+      arcDelay(()=>{
         if(!G||G.over)return;
         G.lock=false;
         if(G.done>=GOAL){finish();return;}
@@ -211,7 +265,7 @@ function gameMatch(){
     }else{
       G.run=0;paintChain();sBad();
       A.el.classList.add("no");B.el.classList.add("no");
-      setTimeout(()=>{
+      arcDelay(()=>{
         if(!G||G.over)return;
         A.el.classList.remove("no","on");B.el.classList.remove("no","on");
         G.pickA=null;G.pickB=null;G.lock=false;
@@ -220,20 +274,7 @@ function gameMatch(){
   }
   function finish(){
     if(!G||G.over)return;
-    const sc=G.score;G.over=true;
-    if(G.tick)clearInterval(G.tick);
-    const best=gSaveBest("match",sc);
-    sWin();confetti(90);
-    host.innerHTML="";
-    host.appendChild(gameHead(tr().gMatch));
-    const c=el("div","card"),box=el("div","gover");
-    box.appendChild(el("div","num",String(sc)));
-    box.appendChild(el("div","lbl",G.done+" "+tr().gPairs+" · "+tr().gChain+" ×"+G.best));
-    if(best)box.appendChild(el("div","newbest",tr().gNewBest));
-    else box.appendChild(el("div","lbl",tr().gBest+": "+gBest("match")));
-    const again=el("button","btn",tr().gAgain);again.type="button";
-    again.onclick=()=>{G=null;sStart();render();};
-    box.appendChild(again);c.appendChild(box);host.appendChild(c);
+    gameOver("match",G.score,G.done+" "+tr().gPairs+" · "+tr().gChain+" ×"+G.best);
   }
 
   if(!deal()){host.appendChild(el("div","note",tr().sThin));return;}
@@ -242,7 +283,7 @@ function gameMatch(){
     fill.style.width="100%";
     const myG=G;              /* this timer belongs to THIS game only */
     G.tick=setInterval(()=>{
-      if(G!==myG||G.over)return;
+      if(G!==myG||G.over||G.paused)return;
       G.left--;fill.style.width=(100*G.left/SECS)+"%";
       bar.className="timerbar"+(G.left<=12?" low":"");
       if(G.left<=5&&G.left>0)sTick();

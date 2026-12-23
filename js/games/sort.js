@@ -156,11 +156,11 @@ function gameSort(){
     paintRoot();
     if(G.got>=shLetters(G.root).length){
       if(G.blots>0){G.blots--;paintBlots();rootSay.textContent=tr().sRootWin;}
-      else{pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
+      else{G.score+=3;pScore.innerHTML="<b>"+G.score+"</b> "+tr().gScore;
            rootSay.textContent=tr().sRootPts;}
       confetti(22);
       const say=rootSay;
-      setTimeout(()=>{if(!G||G.over)return;say.textContent="";newRoot();},1400);
+      arcDelay(()=>{if(!G||G.over)return;say.textContent="";newRoot();},1400);
     }
   }
 
@@ -265,7 +265,7 @@ function gameSort(){
   function answer(t,b){
     if(!G||G.lock||G.filled[t.k])return;
     G.lock=true;
-    const ok=(t.k===G.want.k);
+    const ok=(t.k===G.want.k);arcHit(ok,b);
     if(gTopic==="binyan")mark(["b_"+t.k.slice(2)],ok);
     if(gTopic==="trop")mark(["t_"+t.k.slice(2)],ok);
     if(ok){
@@ -278,7 +278,7 @@ function gameSort(){
       beep(640+Math.min(G.run,6)*70,.13,"triangle",.13);
       if(G.run>=3)confetti(16);
       paintGoal();paintChain();creditRoot();
-      setTimeout(()=>{if(!G||G.over)return;paintBoard();
+      arcDelay(()=>{if(!G||G.over)return;paintBoard();
         if(Object.keys(G.filled).length>=live.length)return finish();
         nextWord();},620);
     }else{
@@ -287,10 +287,10 @@ function gameSort(){
       G.run=0;G.streak=0;paintChain();sBad();
       G.blots++;paintBlots();
       if(G.blots>=BLOTS){
-        setTimeout(()=>{if(!G||G.over)return;lose();},700);
+        arcDelay(()=>{if(!G||G.over)return;lose();},700);
         return;
       }
-      setTimeout(()=>{if(!G||G.over)return;
+      arcDelay(()=>{if(!G||G.over)return;
         try{b.classList.remove("wrong");}catch(e){}
         card.className="sword";G.lock=false;},620);
     }

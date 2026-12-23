@@ -45,7 +45,8 @@ function gameMine(){
   const track=el("div","mtrack");stage.appendChild(track);
   const cart=document.createElement("img");cart.className="mcart";cart.src=ART+"sp_cart.webp";cart.alt="";
   stage.appendChild(cart);
-  host.appendChild(stage);
+  const cavern=el("div","cavern");cavern.appendChild(stage);host.appendChild(cavern);
+  for(let k=0;k<17;k++){const spark=el("i","mineDust");spark.style.cssText="left:"+(k*47%100)+"%;animation-delay:-"+k*.84+"s;animation-duration:"+(3+k%5)+"s";stage.appendChild(spark);}
   /* the Choshen */
   const ch=el("div","choshen");
   ch.appendChild(el("div","chtitle",yi?"דער חושן":"The Choshen"));
@@ -53,7 +54,7 @@ function gameMine(){
   for(let i=0;i<12;i++){const s=el("div","chsock");s.appendChild(el("span","chn",CHOSHEN[i][1]));grid.appendChild(s);sockets.push(s);}
   ch.appendChild(grid);
   const chcount=el("div","chcount");ch.appendChild(chcount);
-  host.appendChild(ch);
+  cavern.appendChild(ch);
   function paint(){
     lamps.innerHTML="";
     for(let i=0;i<3;i++){const im=document.createElement("img");im.alt="";
@@ -62,12 +63,16 @@ function gameMine(){
     if(G.run>=3){pRun.style.display="";pRun.textContent=G.run+" "+tr().streak;}else pRun.style.display="none";
     sockets.forEach((s,i)=>{s.classList.toggle("next",i===G.stones);});
     chcount.textContent=G.stones+" / 12";
+    stage.dataset.depth=Math.floor(G.stones/3);
     stage.classList.toggle("gold",G.run>=3&&G.run<6);
     stage.classList.toggle("rainbow",G.run>=6);
   }
   function next(){
     if(G!==myG||G.over)return;
-    G.r=makeRound(3);G.locked=false;
+    const prev=G.r&&G.r.q;
+    for(let n=0;n<9;n++){G.r=makeRound(3);if(G.r.q!==prev)break;}
+    G.r.opts=shuffle([G.r.right,...shuffle([...new Set(G.r.opts)].filter(x=>x!==G.r.right)).slice(0,2)]);
+    G.locked=false;
     if(G.r.qnode){q.innerHTML="";q.appendChild(G.r.qnode());}else q.textContent=G.r.q;
     qlab.textContent=G.r.qlabel||(yi?"וועלכער טונעל איז ריכטיג?":"Which tunnel is right?");
     tun.innerHTML="";cart.className="mcart";cart.style.transform="";
@@ -75,10 +80,10 @@ function gameMine(){
       const t=el("button","mtun");t.type="button";
       const im=document.createElement("img");im.src=ART+"sp_tunnel.webp";im.alt="";t.appendChild(im);
       t.appendChild(el("div","msign",o));
-      t.onclick=()=>pick(i,t);
+      t.dataset.key=i+1;t.onclick=()=>pick(i,t);
       tun.appendChild(t);
     });
-    stage.classList.add("arrive");setTimeout(()=>stage.classList.remove("arrive"),500);
+    stage.classList.add("arrive");arcDelay(()=>stage.classList.remove("arrive"),500);
   }
   function flyGem(fromEl,toEl,idx,done){
     try{
@@ -87,7 +92,7 @@ function gameMine(){
       g.style.left=(a.left+a.width/2-20)+"px";g.style.top=(a.top+a.height/3)+"px";
       document.body.appendChild(g);
       requestAnimationFrame(()=>{g.style.transform="translate("+(b.left+b.width/2-20-(a.left+a.width/2-20))+"px,"+(b.top+b.height/2-20-(a.top+a.height/3))+"px) rotate(360deg) scale(.9)";});
-      setTimeout(()=>{g.remove();done();},720);
+      setTimeout(()=>{g.remove();if(G===myG)arcDelay(done,0);},560);
     }catch(e){done();}
   }
   function pick(i,t){
@@ -95,41 +100,42 @@ function gameMine(){
     G.locked=true;
     const btns=[...tun.children];
     const ok=G.r.opts[i]===G.r.right;
-    mark(G.r.sk||[],ok);
+    mark(G.r.sk||[],ok);arcHit(ok,t);
     /* the cart rolls to the tunnel he chose */
     const sr=stage.getBoundingClientRect(),tr2=t.getBoundingClientRect(),cr=cart.getBoundingClientRect();
     const dx=(tr2.left+tr2.width/2)-(cr.left+cr.width/2);
     cart.style.transform="translateX("+dx+"px) translateY(-"+Math.round(sr.height*0.34)+"px) scale(.55)";
     btns.forEach(b=>b.disabled=true);
     if(ok){
-      sGood();t.classList.add("right");
+      t.classList.add("right");
       G.score++;G.run++;G.bestRun=Math.max(G.bestRun,G.run);
       const idx=G.stones;
-      setTimeout(()=>flyGem(t,sockets[idx],idx,()=>{
+      arcDelay(()=>flyGem(t,sockets[idx],idx,()=>{
         sockets[idx].classList.add("got");sockets[idx].insertBefore(gemEl(idx),sockets[idx].firstChild);
         const toast=el("div","mtoast",CHOSHEN[idx][0]+" · "+CHOSHEN[idx][1]);ch.appendChild(toast);
-        setTimeout(()=>toast.remove(),1300);
+        arcDelay(()=>toast.remove(),1300);
         G.stones++;
         if(G.run===3)confetti(30);
-        if(G.run===9&&G.lights<3){G.lights++;}
+        if(G.run%4===0&&G.lights<3){G.lights++;arcadeToast(arcText("אַ לאַמטערן איז ווידער אָנגעצונדן!","Lantern restored!"));}
+        arcadeBurst(sockets[idx]);
         paint();
         if(G.stones>=12){G.over=true;win();return;}
-        setTimeout(next,450);
+        arcDelay(next,250);
       }),420);
     }else{
-      sBad();t.classList.add("wrong");G.run=0;G.wrong++;G.lights--;
+      t.classList.add("wrong");G.run=0;G.wrong++;G.lights--;
       btns.forEach((b,j)=>{if(G.r.opts[j]===G.r.right)b.classList.add("right");});
       cart.classList.add("bump");
       paint();
-      if(G.lights<=0){setTimeout(()=>{G.over=true;lose();},1100);return;}
-      setTimeout(next,1500);
+      if(G.lights<=0){arcDelay(()=>{G.over=true;lose();},1100);return;}
+      arcDelay(next,1500);
     }
   }
   function win(){
-    sockets.forEach((s,i)=>setTimeout(()=>s.classList.add("shine"),i*90));
-    setTimeout(()=>{confetti(120);
-      gameOver("mine",G.score,yi?"אַ גאַנצער חושן! "+("★".repeat(1+(G.lights>=2?1:0)+(G.lights>=3?1:0)))
-                               :"A whole Choshen! "+("★".repeat(1+(G.lights>=2?1:0)+(G.lights>=3?1:0))));
+    sockets.forEach((s,i)=>arcDelay(()=>s.classList.add("shine"),i*90));
+    arcDelay(()=>{confetti(120);
+      gameOver("mine",G.score,yi?"אַ גאַנצער חושן!"
+                               :"A whole Choshen!");
       showBoard(12);},1300);
   }
   function lose(){
@@ -152,6 +158,9 @@ function gameMine(){
 }
 
 function viewGames(){
+  if(gSel&&G)gStop();
+  if(gSel)window.scrollTo({top:0});
+  if(gSel==="sky")return gameSky();
   if(gSel==="mine")return gameMine();
   if(gSel==="catch")return (cstHasLadder()&&gStage===null)?viewCatchStages():gameCatch();
   if(gSel==="clock")return gameClock();
@@ -165,28 +174,8 @@ function viewGames(){
      the game is never running in two rooms at once. */
   if(gSel==="pasuk")return (gSel=null,viewGames());
   gStop();
-  host.appendChild(sectionBand(5));
-  if(rec){
-    const row=el("div","chiprow");
-    const s=streakChip(true); if(s)row.appendChild(s);
-    const pb=el("span","streak big");pb.style.background="var(--accent-soft)";pb.style.color="var(--accent)";
-    pb.appendChild(svg(P_TROPHY));
-    pb.appendChild(document.createTextNode((rec.bestStreak||0)+" "+tr().stBest));
-    row.appendChild(pb);
-    host.appendChild(row);
-  }
-
-  /* What he wants to practise comes first, and the games on offer follow from
-     it. בוי דעם וואָרט only ever does תחיליות and סופיות, and משפּחות only ever
-     does shoroshim, so offering them against a topic they cannot drill was
-     just a way of handing a boy the wrong thing. */
-  /* three numbered steps, in the order he needs them: what, which levels, and
-     only then the games. The levels used to sit under the games, and a boy
-     tapped a game without ever seeing he was still set to level 1. */
-  const step=(n,txt)=>{const h=el("h2","sec gstep");
-    h.appendChild(el("span","gstepn",String(n)));h.appendChild(el("span",null,txt));
-    host.appendChild(h);};
-  step(1,tr().gTopicPick);
+  const hd=el("div","arcHeading");hd.appendChild(el("h1",null,tr().tabs[5]));
+  const best=el("span","arcRecord","⚡ "+(rec&&rec.bestStreak||0)+" "+tr().stBest);hd.appendChild(best);host.appendChild(hd);
   const tp=el("div","chiprow");
   /* same names, same order as the strip across the top */
   const TOPICS=[["words",tr().tpWords],["shoresh",tr().tpShoresh],["affix",tr().tpAffix],
@@ -199,12 +188,17 @@ function viewGames(){
     tp.appendChild(b);});
   host.appendChild(tp);
   const leveled=gTopic!=="verb"&&gTopic!=="affix";
-  step(2,leveled?tr().gLvlStep:tr().gPartStep);
+  const panel=el("details","arcScope");panel.open=arcadeLevelsOpen;
+  const summary=el("summary");
+  summary.appendChild(gameNow((TOPICS.filter(o=>o[0]===gTopic)[0]||TOPICS[0])[1]));
+  summary.appendChild(el("span","scopeEdit",leveled?tr().gLvlStep:tr().gPartStep));
+  panel.appendChild(summary);host.appendChild(panel);
+  panel.ontoggle=()=>{if(panel.isConnected)arcadeLevelsOpen=panel.open;};
+  const startAt=host.children.length;
   const chips=gameScope();
-  host.appendChild(gameNow((TOPICS.filter(o=>o[0]===gTopic)[0]||TOPICS[0])[1]));
-
-  const fits=GFITS[gTopic]||GFITS.words;
-  step(3,tr().gTap);
+  while(host.children.length>startAt)panel.appendChild(host.children[startAt]);
+  host.appendChild(skyFeature());host.appendChild(arcHangar());
+  const fits=(GFITS[gTopic]||GFITS.words);
   const grid=el("div","gpick");
   /* one hue per game, so no two tiles read the same across the room:
      blue, orange, violet, pink, green */
@@ -250,7 +244,8 @@ function viewGames(){
       b.onclick=()=>{sBad();};
       grid.appendChild(b);return;
     }
-    const best=gBest(g[0]);
+    cw.appendChild(el("span","arcPlay","▶"));cw.appendChild(arcBadge(g[0]==="clock"?"clockrun":g[0]));
+    const best=gBest(g[0]==="clock"?"clockrun":g[0]);
     if(best)b.appendChild(el("div","gb",tr().gBest+": "+best));
     b.onclick=()=>{gSel=g[0];G=null;sStart();render();};
     grid.appendChild(b);
@@ -299,12 +294,12 @@ function gameNow(topic){
    are left in the file as dead code for the sweep - nothing reaches them. */
 const GFITS={
   /* pasuk came off this list at i27 - it lives in דער פסוק now, not here */
-  words:  ["mine","catch","clock","match"],
-  shoresh:["mine","catch","clock","match","family"],
-  verb:   ["mine","catch","clock","match","sort"],
-  affix:  ["mine","catch","clock","match","build"],
-  binyan: ["mine","catch","clock","match","sort"],
-  trop:   ["mine","catch","clock","match","sort"]
+  words:  ["sky","mine","catch","clock","match"],
+  shoresh:["sky","mine","catch","clock","match","family"],
+  verb:   ["sky","mine","catch","clock","match","sort"],
+  affix:  ["sky","mine","catch","clock","match","build"],
+  binyan: ["sky","mine","catch","clock","match","sort"],
+  trop:   ["sky","mine","catch","clock","match","sort"]
 };
 /* Which section is shakiest, and a game that actually drills it. The games
    door used to drop him on the shelf, where he picked the same tile every
@@ -323,7 +318,7 @@ function pickGame(t){
   return fits.length?fits[(Math.random()*fits.length)|0]:"catch";
 }
 function gameName(g){
-  return ({mine:(lang==="yi"?"די חושן־מינע":"The Choshen mine"),catch:tr().gCatch,clock:tr().gClock,match:tr().gMatch,
+  return ({sky:skyName(),clockrun:tr().gClock,mine:(lang==="yi"?"די חושן־מינע":"The Choshen mine"),catch:tr().gCatch,clock:tr().gClock,match:tr().gMatch,
            build:tr().gBuild,family:tr().gFamily,sort:tr().gSort,pasuk:tr().gPasuk,
            climb:tr().gClimb})[g]||"";
 }

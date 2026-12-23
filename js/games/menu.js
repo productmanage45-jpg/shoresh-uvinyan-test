@@ -357,6 +357,7 @@ function makeRound(n){
 function gRound(){const r=makeRound(3);return {w:{t:r.q,k:""},right:r.right,opts:r.opts};}
 function gStop(){
   if(!G)return;
+  if(G.dismiss)G.dismiss();
   /* a staged game narrowed his own level selection; put it back exactly once,
      here, because gStop is the one place both the back button and gameOver
      pass through */

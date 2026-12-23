@@ -127,7 +127,7 @@ function gameBuild(){
   const ctl=el("div","chiprow");
   const cb=el("button","pbtn",tr().gClockOn);cb.type="button";
   cb.setAttribute("aria-pressed",mClock?"true":"false");
-  cb.onclick=()=>{mClock=!mClock;lsSet("mclock",mClock);G=null;render();};
+  cb.onclick=()=>{mClock=!mClock;lsSet("mclock",mClock);gStop();render();};
   ctl.appendChild(cb);host.appendChild(ctl);
   const bar=el("div","timerbar");const fill=el("i");bar.appendChild(fill);
   if(mClock)host.appendChild(bar);
@@ -324,7 +324,7 @@ function gameBuild(){
     const ok=G.slots.every(sl=>sl.got&&sl.got.t===sl.want.t);
     const sk=["w_"+it.w.k];
     G.slots.forEach(sl=>{const a=affixForSeg(sl.want);if(a&&sk.indexOf(a)<0)sk.push(a);});
-    mark(sk,ok);
+    mark(sk,ok);arcHit(ok,strip);
     G.slots.forEach(sl=>sl.el.classList.remove("on"));
     if(ok){
       strip.className="bstrip good";
@@ -338,7 +338,7 @@ function gameBuild(){
            a reward he cannot use is not a reward, which is what the shoresh
            in וואו געהערט עס taught. */
         if(G.keys<KEYS){G.keys++;paintKeys();bSay.textContent=tr().bBonusKey;}
-        else{bSay.textContent=tr().bBonusPts;}
+        else{G.score+=2;bSay.textContent=tr().bBonusPts;}
         confetti(24);
       }
       G.clean++;
@@ -347,7 +347,7 @@ function gameBuild(){
       paintGoal();paintChain();
       beep(640+Math.min(G.run,6)*70,.13,"triangle",.13);
       if(G.run>=3)confetti(18);
-      setTimeout(()=>{if(!G||G.over)return;if(G.done>=GOAL){finish();return;}round();},820);
+      arcDelay(()=>{if(!G||G.over)return;if(G.done>=GOAL){finish();return;}round();},820);
     }else{
       strip.className="bstrip bad";
       lockw.className="blockw stuck";
@@ -356,30 +356,17 @@ function gameBuild(){
       G.run=0;G.clean=0;paintChain();sBad();
       G.keys--;paintKeys();bSay.textContent="";
       if(G.keys<=0){
-        setTimeout(()=>{if(!G||G.over)return;whole.style.color="";
+        arcDelay(()=>{if(!G||G.over)return;whole.style.color="";
           /* the score he earned still counts - points never go down */
           gameOver("build",G.score,tr().bLost);},1500);
         return;
       }
-      setTimeout(()=>{if(!G||G.over)return;whole.style.color="";round();},1500);
+      arcDelay(()=>{if(!G||G.over)return;whole.style.color="";round();},1500);
     }
   }
   function finish(){
     if(!G||G.over)return;
-    const sc=G.score;G.over=true;
-    if(G.tick)clearInterval(G.tick);
-    const best=gSaveBest("build",sc);
-    sWin();confetti(90);
-    host.innerHTML="";
-    host.appendChild(gameHead(tr().gBuild));
-    const c=el("div","card"),box=el("div","gover");
-    box.appendChild(el("div","num",String(sc)));
-    box.appendChild(el("div","lbl",G.done+" "+tr().bWords+" · "+tr().gChain+" ×"+G.best));
-    if(best)box.appendChild(el("div","newbest",tr().gNewBest));
-    else box.appendChild(el("div","lbl",tr().gBest+": "+gBest("build")));
-    const again=el("button","btn",tr().gAgain);again.type="button";
-    again.onclick=()=>{G=null;sStart();render();};
-    box.appendChild(again);c.appendChild(box);host.appendChild(c);
+    gameOver("build",G.score,G.done+" "+tr().bWords+" · "+tr().gChain+" ×"+G.best);
   }
   /* "before clicking check or enter" - so Enter does what the button does.
      The listener is on the document because the focus moves to whichever tray
@@ -391,7 +378,7 @@ function gameBuild(){
   const myKG=G;
   const onKey=(e)=>{
     if(!document.body.contains(wrap)){document.removeEventListener("keydown",onKey);return;}
-    if(!G||G!==myKG||G.over||G.lock)return;
+    if(!G||G!==myKG||G.over||G.paused||G.lock)return;
     if(e.key!=="Enter")return;
     if(G.slots.every(x=>x.got)){e.preventDefault();judge();}
   };
@@ -403,7 +390,7 @@ function gameBuild(){
     fill.style.width="100%";
     const myG=G;              /* this timer belongs to THIS game only */
     G.tick=setInterval(()=>{
-      if(G!==myG||G.over)return;
+      if(G!==myG||G.over||G.paused)return;
       G.left--;fill.style.width=(100*G.left/SECS)+"%";
       bar.className="timerbar"+(G.left<=12?" low":"");
       if(G.left<=5&&G.left>0)sTick();

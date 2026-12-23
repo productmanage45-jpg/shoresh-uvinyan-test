@@ -87,7 +87,7 @@ function gameClock(){
     if(G.r.qnode){q.innerHTML="";q.appendChild(G.r.qnode());}else q.textContent=G.r.q;
     opts.innerHTML="";btns=[];
     G.r.opts.forEach((o,i)=>{const b=el("button","bcopt",o);b.type="button";
-      b.onclick=()=>answer(i);opts.appendChild(b);btns.push(b);});
+      b.dataset.key=i+1;b.onclick=()=>answer(i);opts.appendChild(b);btns.push(b);});
     if(btns.length%2)btns[btns.length-1].style.gridColumn="1 / -1";
   }
   function paintRun(){
@@ -108,12 +108,14 @@ function gameClock(){
     btns[i].className="bcopt "+(ok?"ok":"no");
     if(!ok)btns.forEach(b=>{if(b.textContent===G.r.right)b.className="bcopt ok";});
     btns.forEach(b=>b.disabled=true);
-    mark(G.r.sk||[],ok);
+    mark(G.r.sk||[],ok);arcHit(ok,btns[i]);
     if(ok){
       G.score++;G.run++;if(G.run>G.best)G.best=G.run;
       pScore.innerHTML="<b>"+G.score+"</b> "+tr().gRight;
       const add=Math.max(CFLOOR,(CBASE+(G.run>=CRUNAT?CRUN:0))-CDEC*G.score);
-      pour(add);
+      const freeze=G.run%5===0&&G.score<=25;
+      if(freeze){arcadeToast(arcText("צייט־באָנוס! +3","Time boost! +3s"));arcadeBurst(gw,22);}
+      pour(add+(freeze?3:0));
     }else{
       G.run=0;
       G.tEnd-=CPEN*1000;
@@ -121,7 +123,7 @@ function gameClock(){
     }
     paintRun();paintTime();
     if(left()<=0){endRun();return;}
-    setTimeout(()=>{if(G&&!G.over&&left()>0)next();},ok?330:900);
+    arcDelay(()=>{if(G&&!G.over&&left()>0)next();},ok?330:900);
   }
   function paintTime(){
     /* scaled to CSTART, not CCAP: scaled to the cap the glass began a run
@@ -141,11 +143,11 @@ function gameClock(){
   const myG=G;                /* this timer belongs to THIS game only */
   (function hgLoop(){
     if(G!==myG||!hgCv.isConnected)return;
-    hgDraw(G.over?0:(G.hgFrac==null?1:G.hgFrac),!G.over&&left()>0,!!G.hgLow);
+    if(!G.paused)hgDraw(G.over?0:(G.hgFrac==null?1:G.hgFrac),!G.over&&left()>0,!!G.hgLow);
     requestAnimationFrame(hgLoop);
   })();
   G.tick=setInterval(()=>{
-    if(G!==myG||G.over)return;
+    if(G!==myG||G.over||G.paused)return;
     const L=left();paintTime();
     if(L<=5&&L>0&&Math.abs(L-Math.round(L))<0.06)sTick();
     if(L<=0)endRun();
@@ -154,7 +156,7 @@ function gameClock(){
 }
 /* shared chrome */
 function gameHead(title){
-  const b=el("div","chiprow");
+  const b=el("div","chiprow arcadeHead");
   /* i27 moved בוי דעם פּסוק into דער פסוק, and this button is where that shows:
      it used to say "back to the games" on a screen whose back button no longer
      goes there. It names the room it actually returns to. */
@@ -169,31 +171,11 @@ function gameHead(title){
   const h=el("span",null,title);
   h.style.cssText="font-family:var(--f-disp);font-size:1.15rem";
   b.appendChild(h);
-  const s=streakChip();if(s)b.appendChild(s);
+  if(gSel!=="pasuk"){
+    const pause=el("button","arcPauseBtn","Ⅱ");pause.type="button";
+    pause.title=arcText("פּויזע","Pause");pause.setAttribute("aria-label",pause.title);
+    pause.onclick=arcadePause;b.appendChild(pause);
+  }
   return b;
 }
-function gameOver(key,score,note){
-  const g=G;gStop();G={over:true};
-  const best=gSaveBest(key,score);
-  if(best){sWin();confetti(90);} else sBad();
-  host.innerHTML="";
-  /* it used to be a two-way guess between כאַפּן and זייגער, so every other
-     game ended under the wrong name */
-  host.appendChild(gameHead(gameName(key)||tr().gCatch));
-  const c=el("div","card");
-  const box=el("div","gover");
-  {const mi=document.createElement("img");mi.className="govsheep";mi.src=ART+"cover_sheep.webp";mi.alt="";box.appendChild(mi);}
-  box.appendChild(el("div","num",String(score)));
-  box.appendChild(el("div","lbl",key==="climb"?tr().gRungs:tr().gRight));
-  /* when a game ENDS ON HIM rather than finishing, say so - a score card
-     that reads the same whether he cleared the board or ran out of lives
-     tells him nothing about what just happened */
-  if(note)box.appendChild(el("div","goverwhy",note));
-  if(best)box.appendChild(el("div","newbest",tr().gNewBest));
-  else box.appendChild(el("div","lbl",tr().gBest+": "+gBest(key)));
-  const again=el("button","btn",tr().gAgain);again.type="button";
-  again.onclick=()=>{G=null;sStart();render();};
-  box.appendChild(again);
-  c.appendChild(box);host.appendChild(c);
-}
-
+function gameOver(key,score,note){arcadeResult(key,score,note);}

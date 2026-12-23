@@ -146,7 +146,8 @@ function gameCatch(){
   const cstGoal = (cstNow&&!cstNow.endless) ? cstNow.goal : 0;
   G={score:0,lives:3,items:[],queue:[],raf:0,cx:.5,over:false,r:null,sinceSpawn:0,lastT:0,
      put:cstPut,goal:cstGoal,stage:cstNow?cstNow.k:null,hit:false};
-  const myG=G;                /* the falling loop belongs to THIS game only */
+  const myG=G;
+  G.put=()=>{document.removeEventListener("keydown",keyDn);document.removeEventListener("keyup",keyUp);window.removeEventListener("resize",onRz);cstPut();};                /* the falling loop belongs to THIS game only */
   if(cstGoal)pGoal.textContent="0 / "+cstGoal;
 
   function drawLives(){
@@ -200,18 +201,20 @@ function gameCatch(){
   }
   function addTile(text,isRight,extraLift){
     const e=el("div","fall",text);
-    const x=freeX();
+    let x=freeX();
     e.style.left=(x*100)+"%";
     const top=-46-Math.random()*70-(extraLift||0);
     e.style.top=top+"px";
     field.appendChild(e);
+    const edge=Math.min(.45,(e.offsetWidth/2+3)/Math.max(1,field.clientWidth));
+    x=Math.max(edge,Math.min(1-edge,x));e.style.left=(x*100)+"%";
     G.items.push({el:e,x:x,y:top,v:speed()*(.88+Math.random()*.24),
                   right:!!isRight,bonus:false,dead:false});
   }
   function addBonus(){
     const e=el("div","fall bonus");
     const hv=svg(P_HEART);hv.setAttribute("fill","currentColor");e.appendChild(hv);
-    const x=freeX();
+    let x=freeX();
     e.style.left=(x*100)+"%";
     const top=-60-Math.random()*90;
     e.style.top=top+"px";
@@ -228,7 +231,7 @@ function gameCatch(){
       if(onScreen.indexOf(G.r.right)<0)break;   /* never reuse something already on the way down */
     }
     if(G.r.qnode){tw.innerHTML="";tw.appendChild(G.r.qnode());}else tw.textContent=G.r.q;
-    G.items.forEach(it=>{ if(!it.bonus)it.right=false; });
+    G.items.forEach(it=>{if(!it.bonus){it.right=false;if(it.el.textContent===G.r.right){it.dead=true;it.el.remove();}}});
     /* Shuffling the batch was not enough. Right after a catch the screen is
        nearly empty, so there was room for one new tile only - the answer - and
        the decoys arrived on the spawn timer behind it. The answer was first
@@ -248,7 +251,7 @@ function gameCatch(){
     const opts=(G.r&&G.r.opts)||[];
     const live=G.items.filter(i=>!i.dead).map(i=>i.el.textContent);
     const pick=shuffle(opts.filter(o=>o!==G.r.right&&live.indexOf(o)<0))[0];
-    addTile(pick||makeRound(3).opts[0],false,0);
+    if(pick)addTile(pick,false,0);
   }
   function hitRight(it){
     it.dead=true;it.el.classList.add("got");
@@ -274,7 +277,8 @@ function gameCatch(){
         sWin();confetti(60);
       }
     }
-    mark(G.r.sk||[],true);
+    mark(G.r.sk||[],true);arcHit(true,catcher);
+    if(G.arcRun%4===0){G.slow=4200;field.classList.add("focusTime");arcadeToast(arcText("פּאַמעלעך!","Slow motion!"));}
     newTarget();
   }
   function hitWrong(it){
@@ -283,12 +287,12 @@ function gameCatch(){
     catcher.classList.add("flashbad");setTimeout(()=>catcher.classList.remove("flashbad"),260);
     /* catching the wrong word is a wrong answer like any other - it used to
        cost a heart in silence, which is the one place he heard nothing */
-    mark(G.r.sk||[],false);
+    mark(G.r.sk||[],false);arcHit(false);
     loseLife();
   }
   /* losing the last life replaces G with the game-over state, so asking for a
      fresh target afterwards crashed the page on the very last miss */
-  function missed(){ mark(G.r.sk||[],false); if(loseLife())return; newTarget(); }
+  function missed(){ mark(G.r.sk||[],false);arcHit(false); if(loseLife())return; newTarget(); }
   function loseLife(){
     G.lives--;drawLives();
     if(G.lives<=0){gameOver("catch",G.score);return true;}
@@ -310,16 +314,18 @@ function gameCatch(){
        not shape: the loop stops the moment G is not the object it was
        started for, whichever exit replaced it. */
     if(G!==myG||G.over){document.removeEventListener("keydown",keyDn);document.removeEventListener("keyup",keyUp);return;}
+    if(G.paused){G.raf=requestAnimationFrame(step);return;}
     const dt=G.lastT?Math.min((ts-G.lastT)/16.67,3):1;G.lastT=ts;
     /* WEBSITE: a held arrow key glides the basket, it does not hop */
     if(!!G.kL!==!!G.kR){G.kv=Math.min(.022,(G.kv||.008)+.0012*dt);
       G.cx=Math.max(.07,Math.min(.93,G.cx+(G.kR?1:-1)*G.kv*dt));placeCatcher();}
     else G.kv=0;
+    if(G.slow){G.slow=Math.max(0,G.slow-dt*16.67);if(!G.slow)field.classList.remove("focusTime");}
     const H=field.clientHeight,W=field.clientWidth;
     const mouthTop=H-56, halfW=54;
     for(const it of G.items){
       if(it.dead)continue;
-      it.y+=it.v*1.9*dt;
+      it.y+=it.v*1.9*dt*(G.slow ? .52:1);
       it.el.style.top=it.y+"px";
       const px=it.x*W;
       if(it.y>=mouthTop-20&&it.y<=mouthTop+28&&Math.abs(px-G.cx*W)<halfW){
@@ -354,7 +360,7 @@ function gameCatch(){
   field.addEventListener("pointerdown",e=>{field.setPointerCapture&&field.setPointerCapture(e.pointerId);moveTo(e.clientX);});
   field.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch")moveTo(e.clientX);});
   field.tabIndex=0;
-  function keyDn(e){if(G!==myG)return;
+  function keyDn(e){if(G!==myG||G.paused)return;
     if(e.key==="ArrowLeft"){G.kL=true;e.preventDefault();}
     else if(e.key==="ArrowRight"){G.kR=true;e.preventDefault();}}
   function keyUp(e){if(G!==myG)return;
