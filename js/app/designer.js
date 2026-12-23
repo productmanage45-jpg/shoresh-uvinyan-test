@@ -87,8 +87,15 @@ const DZ_HOME=[["prog","פאָרשריט־שטרייף","Progress bar"],["doors"
 const DZ_CARDS=[["dw","מיינע ווערטער","My words"],["d4","מיינע שרשים","My shoroshim"],
   ["d5","תחיליות און סופיות","Prefixes & endings"],["d2","חזר אויף וואָס איז שוואַך","Go over what is shaky"],["dpl","וואו האַלט איך","Where am I holding"]];
 const DZ_TABS=[["learn","לערנען","Learn"],["5","שפּילן","Games"],["6","וואָס איך קען","Mastery"],["7","כללים","Rules"]];
-function dzOrd(list,saved){const keys=list.map(x=>x[0]);const o=(saved||[]).filter(k=>keys.indexOf(k)>=0);
-  keys.forEach(k=>{if(o.indexOf(k)<0)o.push(k);});return o;}
+/* an order saved before a block existed: the old big card "d1" is My words
+   now ("dw"), and a block he has never placed goes where it normally sits
+   (after the block it normally follows), not to the bottom */
+function dzOrd(list,saved){const keys=list.map(x=>x[0]);
+  const o=[];(saved||[]).forEach(k=>{if(k==="d1")k="dw";if(keys.indexOf(k)>=0&&o.indexOf(k)<0)o.push(k);});
+  keys.forEach((k,i)=>{if(o.indexOf(k)>=0)return;
+    let at=0;for(let j=i-1;j>=0;j--){const p=o.indexOf(keys[j]);if(p>=0){at=p+1;break;}}
+    o.splice(at,0,k);});
+  return o;}
 function dzHome(){
   const H=DZ.home||{};
   const tag={prog:host.querySelector(".homeProg"),doors:host.querySelector(".doors"),paths:host.querySelector(".homePaths"),
