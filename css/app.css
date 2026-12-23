@@ -3290,3 +3290,8 @@ body[data-game=catch] .field .fall{overflow-wrap:anywhere}
   --hero1:#4A33B8;--hero2:#5F3BC4;--hero3:#7A35A8;--shadow:0 2px 0 #0E0C20,0 6px 18px #0008;color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body:not([data-game]),:root:not([data-theme="light"]) body[data-game=""],:root:not([data-theme="light"]) body[data-game="shelf"]{--shadow:0 2px 0 #0E0C20,0 6px 18px #0008}}
 :root[data-theme="dark"] body:not([data-game]),:root[data-theme="dark"] body[data-game=""],:root[data-theme="dark"] body[data-game="shelf"]{--shadow:0 2px 0 #0E0C20,0 6px 18px #0008}
+
+/* the page behind the boxes: a very light olive green - his call, 2026-12-23.
+   Light screens only; the boxes keep their own white. */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--paper:#F1F3E2}}
+:root[data-theme="light"]{--paper:#F1F3E2}
