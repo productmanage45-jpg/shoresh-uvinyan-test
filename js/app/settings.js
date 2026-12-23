@@ -50,6 +50,17 @@ function openSettings(){
     seg2.appendChild(b);});
   r2.appendChild(seg2);box.appendChild(r2);
 
+  /* light or dark - his call, 2026-12-23. "Auto" follows the computer. */
+  {const r3=el("div","setrow");
+   r3.appendChild(el("span","slab",lang==="yi"?"ליכטיג / טונקל":"Light / Dark"));
+   const seg3=el("div","sseg"),cur=themeGet();
+   [["auto",lang==="yi"?"אויטאָמאַטיש":"Auto"],["light",lang==="yi"?"ליכטיג":"Light"],["dark",lang==="yi"?"טונקל":"Dark"]].forEach(o=>{
+     const b=el("button",null,o[1]);b.type="button";
+     b.setAttribute("aria-pressed",cur===o[0]?"true":"false");
+     b.onclick=()=>{themeSet(o[0]);openSettings();};
+     seg3.appendChild(b);});
+   r3.appendChild(seg3);box.appendChild(r3);}
+
   /* the colours. They used to be a prize that opened at 5,000 to 100,000
      points; his call, 2026-12-10, is that unlocking a colour is no reason
      for a boy to do another twenty questions. All seven are open from the
@@ -146,13 +157,14 @@ function openSettings(){
     }
   }
 
-  /* "where am I holding" - always here, so a boy who skipped it, or who has
-     moved on faster than the program knows, can take it at any time. It only
-     ever adds mastery, so taking it again cannot cost him anything. */
-  if(rec&&!rec.guest){
+  /* "where am I holding" - here for a boy who skipped it or never
+     finished it, whenever he wants, and once more after he has finished it.
+     After the second time it is gone (plLeft in placement.js). It only ever
+     adds mastery, so taking it again cannot cost him anything. */
+  if(rec&&!rec.guest&&plLeft()>0){
     const rp=el("div","setrow last");
     rp.appendChild(el("span","slab",tr().place));
-    const pb=el("button","btn ghost",lang==="yi"?"טו די אַרבעט":"Take the test");pb.type="button";
+    const pb=el("button","btn ghost",plTimes()?(lang==="yi"?"נאָך איין מאָל":"Take it one more time"):(lang==="yi"?"טו די אַרבעט":"Take the test"));pb.type="button";
     pb.id="setplace";pb.style.cssText="padding:6px 14px;font-size:.9rem;margin-inline-start:10px";
     pb.onclick=()=>{closeSettings();
       if(G&&typeof gStop==="function"){gStop();gSel=null;}

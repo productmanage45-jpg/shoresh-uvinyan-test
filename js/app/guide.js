@@ -317,7 +317,7 @@ function tourEnd(){
    has to press. */
 let guideTried=false;
 function maybeGuide(){
-  if(guideTried||ti>=0||!rec||!welcomed||lsGet("guided"))return;
+  if((rec&&rec.guest)||guideTried||ti>=0||!rec||!welcomed||lsGet("guided"))return;
   /* the "where am I holding" test comes first; the tour waits for it */
   if(typeof placeDue==="function"&&placeDue())return;
   /* ...and its results screen too: that is where his levels are set */

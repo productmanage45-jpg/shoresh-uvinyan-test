@@ -61,6 +61,13 @@ function deepCopy(o){
 }
 function lsGet(k){try{return JSON.parse(localStorage.getItem("sb_"+k)||"null");}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem("sb_"+k,JSON.stringify(v));}catch(e){}}
+/* light / dark / auto (follows the computer). The stylesheet already carries
+   both palettes; this only says which one to wear. */
+function themeGet(){const t=lsGet("theme");return (t==="light"||t==="dark")?t:"auto";}
+function themeSet(t){lsSet("theme",t);themeApply();}
+function themeApply(){const t=themeGet(),r=document.documentElement;
+  if(t==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",t);}
+themeApply();
 function lsAll(){const o=lsGet("learners")||{};return Object.keys(o).map(k=>o[k]).filter(r=>r&&r.id);}
 function lsPut(r){const o=lsGet("learners")||{};o[r.id]=r;lsSet("learners",o);}
 function lsDrop(id){const o=lsGet("learners")||{};delete o[id];lsSet("learners",o);}
@@ -112,6 +119,7 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
   if(!(a.tlv&&Object.keys(a.tlv).length)&&b.tlv)a.tlv=b.tlv;
   if(!a.pin&&b.pin)a.pin=b.pin;
   if(!a.placed&&b.placed)a.placed=b.placed;
+  a.pln=Math.max(a.pln||0,b.pln||0);
   if(!a.plskip&&b.plskip)a.plskip=b.plskip;
   return a; }
 
@@ -124,7 +132,7 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
    state to a learner, add it here (with its empty value); checkSaveKeys()
    warns in the console about anything left out. */
 const SAVE_KEYS={name:"",skills:{},pts:0,streak:0,bestStreak:0,best:{},md:{},hw:{},fp:{},
-  pin:"",tlv:{},unl:{},placed:"",plskip:"",park:{},cst:{},skin:""};
+  pin:"",tlv:{},unl:{},placed:"",pln:0,plskip:"",park:{},cst:{},skin:""};
 /* on a learner but deliberately never saved */
 const LOCAL_KEYS={id:1,guest:1,updated:1};
 function pickSaved(r){
@@ -156,7 +164,7 @@ checkSaveKeys.told={};
      - anything else: this computer's value, the latest thing done.
    With no base at all (an old copy from before this existed), counts take
    the higher of the two rather than risk counting the same work twice. */
-const MERGE_ADD=/^(pts|skills\.[^.]+\.(a|c))$/;
+const MERGE_ADD=/^(pts|pln|skills\.[^.]+\.(a|c))$/;
 const MERGE_MAX=/^(bestStreak|best\.[^.]+|hw\.[^.]+)$/;
 function isPlainObj(v){return !!v&&typeof v==="object"&&!Array.isArray(v);}
 function sameVal(a,b){
@@ -624,6 +632,7 @@ function learnRow(){
   return r;
 }
 function buildTabs(){
+  $("#homebtn").setAttribute("aria-current",atHome&&!subView?"page":"false");
   tabsEl.innerHTML="";
   tabList().forEach(([t,i])=>{const b=el("button","tab");b.type="button";b.setAttribute("role","tab");
     /* each tab wears its own section's icon; on a phone the icons carry the
@@ -635,7 +644,7 @@ function buildTabs(){
       b.style.setProperty("--tabg",bd.g);
       b.style.setProperty("--tabc",isLearn?"#4B32C8":bandInk(i));
       b.style.setProperty("--tabt",isLearn?"rgba(91,63,224,.18)":bandTint(i));
-      const ti=el("span","ti");const v=svg(bd.icon);ti.appendChild(v);b.appendChild(ti);
+      b.appendChild(studioIcon(isLearn?"learn":i));
     }
     b.appendChild(el("span","tl",t));
     b.title=t;b.setAttribute("aria-label",t);
@@ -655,8 +664,8 @@ function buildTabs(){
   const d=tr().dir;
   /* the logo stays on the right and the round buttons on the left in both
      languages; only the tabs between them follow the language */
-  $("#topin").setAttribute("dir","rtl"); tabsEl.setAttribute("dir",d); wrap.setAttribute("dir",d);
-  const lsw=$("#langsw");if(lsw)lsw.setAttribute("dir",d);
+  $("#topin").setAttribute("dir",d); tabsEl.setAttribute("dir",d); wrap.setAttribute("dir",d);
+  const lsw=$("#langsw");if(lsw){lsw.hidden=false;lsw.setAttribute("dir",d);}
   $("#lang-yi").setAttribute("aria-pressed",lang==="yi"?"true":"false");
   $("#lang-en").setAttribute("aria-pressed",lang==="en"?"true":"false");
 }

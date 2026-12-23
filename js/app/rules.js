@@ -83,7 +83,7 @@ let fromHome=false;
    Now it opens here: type your name, or tap it if you are already in, and
    see the leaderboard. Once he has picked, the rest of the visit is as it was. */
 let welcomed=false;
-function enterAs(r){if(G&&typeof gStop==="function")gStop();flushSave();sess=null;medQ.length=0;mq=null;mFit=false;dq=null;dFit=false;revPlan=null;
+function enterAs(r){if(G&&typeof gStop==="function")gStop();flushSave();sess=null;plQ=null;medQ.length=0;mq=null;mFit=false;dq=null;dFit=false;revPlan=null;
   welcomed=true;rec=r;if(!r.guest)lsSet("cur",r.id);
   atHome=true;subView=null;lessonOn=false;fromHome=false;gSel=null;
   render();try{window.scrollTo({top:0});}catch(e){}}
@@ -401,6 +401,11 @@ function viewWelcome(){
         }
         pickShown=q?null:(cur?cur.boys:null);
       }else nc.appendChild(kids(real));
+    }
+    if(!AUTH.configured){
+      const demo=el("button","btn demoStart",yi?"אַריין ווי אַ גאַסט":"Continue as guest");
+      demo.type="button";demo.onclick=()=>enterAs(guestRec());nc.appendChild(demo);
+      nc.appendChild(el("p","note",yi?"די אַרבעט פון אַ גאַסט ווערט נישט געהיט":"Guest progress isn’t saved"));
     }
     w.appendChild(nc);
     /* with a whole school, "who knows the most" is for the class that is open */
@@ -797,8 +802,8 @@ function viewTeacher(){
     SHORESH_AUTH.isAdmin&&acctOn()
       ?(yi?"די כיתות, די מלמדים, די טוטאָרן און די אַדמינס — און אויף וועלכן לעוועל יעדער תלמיד האַלט."
           :"The classes, teachers, tutors and admins - and the level each boy is on.")
-      :(yi?"צולייגן תלמידים, און אויף וועלכן לעוועל יעדער האַלט."
-          :"Add students and choose the level each one is on.")));
+      :(yi?"צולייגן תלמידים, און זען אויף וועלכן לעוועל יעדער האַלט."
+          :"Add students and see the level each one is on.")));
   /* the password lives in Settings -> My account now; a teacher who
      never set one is pointed there */
   let pwLater=null;
@@ -853,18 +858,22 @@ function viewTeacher(){
   const real=learners.filter(l=>!l.guest&&l.name).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   list.appendChild(el("div","welh",(yi?"תלמידים":"Students")+" ("+real.length+")"));
   if(!real.length)list.appendChild(el("div","note",yi?"נאָך קיינער נישט.":"No students yet."));
-  const lvSel=(l,sets,key)=>{
-    const sel=document.createElement("select");sel.className="tsel";
-    sets.forEach((st,i)=>{const o=document.createElement("option");o.value=i;
-      const nm=yi?st.he:st.en;
-      /* a level with a real name (the stop signs) shows it; "Level 3" alone stays alone */
-      o.textContent=tr().lvl+" "+st.n+(nm&&!String(nm).includes(String(st.n))?" · "+nm:"");sel.appendChild(o);});
-    const src=CLASSLV[l.id]||l.tlv||{};
-    const t=(typeof src[key]==="number")?src[key]:0;sel.value=String(t);
-    /* only the class's level sheet is written - never the student's whole record,
-       which may be newer on his own device */
-    sel.onchange=async()=>{l.tlv=Object.assign({},l.tlv||{});l.tlv[key]=+sel.value;await setClassLv(l.id,key,+sel.value);};
-    return sel;
+  /* where he is holding in each section: to look at, not to set. The test
+     places him and he earns his way up from there. */
+  const lvBox=l=>{
+    const b=el("div","tlvs");
+    const one=(t,sets,idsOf)=>{
+      const x=el("div","tlv");
+      x.appendChild(el("span","tlvn",t));
+      x.appendChild(el("b",null,tr().lvlOf.replace("{a}",sets[levelReached(l,sets,idsOf)].n).replace("{b}",sets.length)));
+      b.appendChild(x);};
+    one(yi?"ווערטער":"Words",VSETS,st=>st.words.map(w=>"w_"+w.k));
+    one(yi?"שרשים":"Shoroshim",SHSETS,st=>st.roots.map(r=>"r_"+r));
+    one(yi?"תחיליות און סופיות":"Prefixes & endings",ASETS,aIdsOf);
+    one(yi?"גוף און זמן":"Person & tense",GSETS,gIdsOf);
+    one(yi?"בנינים":"Binyanim",BSETS,bIdsOf);
+    if(typeof TSETS!=="undefined")one(yi?"טעמים מפסיקים":"Stop signs",TSETS,tIdsOf);
+    return b;
   };
   const rowOf=l=>{
     const r=el("div","trow tstu");
@@ -880,15 +889,11 @@ function viewTeacher(){
       if(acct)await loadAcct();render();},"welnm"));
     else top.appendChild(el("span","welnm",l.name));
     top.appendChild(el("span","welwd",wordsLearned(l)+" "+(yi?"ווערטער":"words")+" · "+medCount(l)+" "+(yi?"מעדאַלן":"medals")));
+    if(!l.placed)top.appendChild(el("span","welwd",yi?"נאָך נישט געטאָן די אַרבעט „וואו האַלט איך?”":"Has not taken the test yet"));
     r.appendChild(top);
+    r.appendChild(lvBox(l));
     const ctl=el("div","trctl");
     const lab=(t,node)=>{const x=el("label","tlab");x.appendChild(el("span",null,t));x.appendChild(node);ctl.appendChild(x);};
-    lab(yi?"ווערטער":"Words",lvSel(l,VSETS,unlKey(VSETS)));
-    lab(yi?"שרשים":"Shoroshim",lvSel(l,SHSETS,unlKey(SHSETS)));
-    lab(yi?"תחיליות און סופיות":"Prefixes & endings",lvSel(l,ASETS,unlKey(ASETS)));
-    lab(yi?"גוף און זמן":"Person & tense",lvSel(l,GSETS,unlKey(GSETS)));
-    lab(yi?"בנינים":"Binyanim",lvSel(l,BSETS,unlKey(BSETS)));
-    if(typeof TSETS!=="undefined")lab(yi?"טעמים מפסיקים":"Stop signs",lvSel(l,TSETS,unlKey(TSETS)));
     if(acct){
       const m=stuMeta(l.id),adm=SHORESH_AUTH.isAdmin;
       const cls=ACCT.classes.find(c=>m&&c.id===m.class_id);
@@ -987,8 +992,8 @@ function viewTeacher(){
           b=>x.cls.forEach(c=>b.appendChild(clsFold(c))),"fgrade"));});
     }
   }
-  list.appendChild(el("div","note",yi?"דער לעוועל איז וואו ער הויבט אָן; ווען ער קען אים, גייט ער ווייטער אַליין."
-    :"The level is where he starts; once he knows it, he moves up by himself."));
+  list.appendChild(el("div","note",yi?"די אַרבעט „וואו האַלט איך?” געפינט אויף וועלכן לעוועל ער הויבט אָן; פון דאָרט גייט ער ווייטער ווען ער קען."
+    :"The test finds the level he starts on; from there he earns his way up."));
   w.appendChild(list);
   if(acct){acctCards(w);}
   else if(AUTH.configured){
@@ -1025,107 +1030,55 @@ function viewTeacher(){
 }
 /* a game left running behind the home screen kept its clock going and
    marked words wrong that he never saw - the tabs stop it, so home does too */
-function goHome(){if(G&&typeof gStop==="function")gStop();fromHome=false;lessonOn=false;atHome=true;subView=null;gSel=null;render();try{window.scrollTo({top:0});}catch(e){}}
+function goHome(){if(G&&typeof gStop==="function")gStop();if(typeof pathFrom!=="undefined")pathFrom=null;fromHome=false;lessonOn=false;atHome=true;subView=null;gSel=null;render();try{window.scrollTo({top:0});}catch(e){}}
 const P_ARROW="M14 5l7 7-7 7-1.4-1.4 4.6-4.6H3v-2h14.2l-4.6-4.6z";
 const P_LADDER="M6 2h2v20H6zM16 2h2v20h-2zM8 5h8v2H8zM8 10h8v2H8zM8 15h8v2H8z";
 function viewHome(){
-  /* a coloured band carries the boy's name and where he holds, so the first
-     screen says something about him instead of sitting there empty */
-  const h=el("div","hero");
-  const top=el("div","htop");
-  /* His name was on this band twice: once in the picker and once in the big
-     greeting under it. The picker is a control - with one boy on the device
-     there is nobody to switch to, so it was pure repetition. It earns its
-     place the moment there is a second learner, which is the same test
-     settings already uses. His call, 2026-12-11. */
-  /* His name was still on the band twice: in the small picker AND in the big
-     greeting. The big name IS the picker now - tap it to switch student.
-     His call, 2026-12-17. */
-  h.appendChild(el("div","heyebrow",lang==="yi"?"ברוך הבא":"Welcome"));
-  if(rec){
-    const lsel=learnerSelect();lsel.style.cssText="";lsel.className="hname hnamesel";
-    lsel.setAttribute("aria-label",lang==="yi"?"תלמיד":"Student");
-    h.appendChild(lsel);
-    /* a select is as wide as its LONGEST option ("Switch student"), which
-       left a gap between the name and its arrow. Size it to the name. */
-    if(!(window.CSS&&CSS.supports&&CSS.supports("field-sizing","content")))requestAnimationFrame(()=>{try{
-      const cs=getComputedStyle(lsel),cv=document.createElement("canvas").getContext("2d");
-      cv.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;
-      const pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
-      lsel.style.width=Math.ceil(cv.measureText(rec.name).width+pad+4)+"px";}catch(e){}});
-  }else h.appendChild(el("div","hname","\u2014"));
-  /* what he is wearing. It used to be a title that opened at a points
-     number; now it is the medals themselves, which is the only collection
-     left and the one he actually goes looking at. */
-  /* the medals pill used to sit in a div of its own, directly above the row
-     that held the streak pill - two pills of the same kind on two lines. They
-     share the row now. */
-  const hrow=el("div","hstats");
-  if(rec&&!rec.guest){const tc=medChip();if(tc)hrow.appendChild(tc);}
-  if(rec){
-    /* This row carried five numbers at equal weight - mastered, in progress,
-       points, due, streak - and nothing told a boy which one he was meant to
-       care about, so none of them landed. Two were worse than noise.
-       "138 געקענט" counts every mastered SKILL, while the bar four lines below
-       counts WORDS and read "86 פון 300": two answers to one question with
-       nothing on screen saying they count different things. And "אין אַרבעט"
-       counts what he has started and not finished, so it GROWS as he works -
-       the harder he works, the bigger his unfinished pile looks, on the first
-       screen he sees.
-       The due chip went too, and not only for room: it counted isDue, which
-       means the spacing says show this again, while the review DOOR right
-       under it counts skWeak, which means he keeps getting this wrong. Two
-       different questions, both wearing the word חזרה, one above the other.
-       The door is the one that leads somewhere, so the door kept it.
-       What is left is what he is: his name, his medals, his streak, and how
-       far along the words he is. His call, 2026-12-11. */
-    if(rec.streak){
-      const c=el("span","hstat");
-      const v=svg(P_FLAME);v.setAttribute("fill","#fff");c.appendChild(v);
-      c.appendChild(document.createTextNode(rec.streak+" "+tr().stStreak));
-      hrow.appendChild(c);
-    }
-    if(hrow.childNodes.length)h.appendChild(hrow);
-    /* FX.hero: the band is only who he is - name, medals, streak. The words
-       bar here repeated the Words door right under it (one counted the
-       level, one the whole list), so each door carries its own section's
-       progress and the band carries none. His call, 2026-12-22. */
-    if(FX.hero){h.classList.add("slim");}else{
-    /* the bar is the words, because that is the spine of the whole program */
-    const all2=allWords();
-    /* MY COPY: "0 of 300" after a whole session read as broken. The bar now
-       gives credit on the way to mastering a word, and the line says how many
-       he has learned and how many he has started. */
-    let wm=0,ws=0,wsum=0;all2.forEach(w=>{const d=rec.skills["w_"+w.k];if(!d)return;
-      if(d.m){wm++;wsum+=1;}else if((d.a||0)>0){ws++;wsum+=Math.min(d.st||0,3)/4;}});
-    const bar=el("div","hbar");const fill=el("i");
-    fill.style.width=(all2.length?Math.max(wsum?1:0,Math.round(100*wsum/all2.length)):0)+"%";
-    bar.appendChild(fill);h.appendChild(bar);
-    h.appendChild(el("div","hbarlab",lang==="yi"
-      ?tr().tpWords+": "+wm+" געקענט · "+ws+" אָנגעהויבן · "+all2.length+" אין גאַנצן"
-      :tr().tpWords+": "+wm+" learned · "+ws+" started · "+all2.length+" in all"));
-    }
+  const yi=lang==="yi";
+  const heading=el("div","dashHeading");
+  heading.appendChild(el("h1",null,yi?"וואָס לערנען מיר היינט?":"What shall we learn today?"));
+  const profile=el("div","studentPick");
+  profile.appendChild(studioIcon("user"));
+  const sel=learnerSelect();sel.style.cssText="";sel.className="profileName hname";
+  sel.setAttribute("aria-label",yi?"תלמיד":"Student");
+  if(rec.guest){
+    sel.firstChild.textContent=yi?"גאַסט":"Guest";
+    sel.children[1].textContent=yi?"מיין כיתה":"My class";
+    profile.title=yi?"די אַרבעט ווערט נישט געהיט":"Guest progress isn’t saved";
   }
-  host.appendChild(h);
+  profile.appendChild(sel);
+  heading.appendChild(profile);
+  host.appendChild(heading);
   /* learnerBar returns just the confirm row while one of these is set */
   if((renAsk||delAsk)&&rec&&!rec.guest)host.appendChild(learnerBar());
 
   const g=el("div","doors");
-  const acts={};
-  const door=(cls,icon,col,t,sub,fn2,off,prog)=>{
-    acts[cls]={fn:fn2,t:t,pct:prog?prog.pct:0};
-    const b=el("button","door "+cls);b.type="button";
-    if(off){b.disabled=true;b.classList.add("off");}
-    const ic=el("div","di");ic.style.background=col;ic.appendChild(svg(icon));
-    b.appendChild(ic);b.appendChild(el("div","dt",t));b.appendChild(el("div","ds",splitLines(sub)));
-    /* MY COPY: how far through his level he is, right on the door */
-    if(prog){const pb=el("div","dbar");const pf=el("i");pf.style.width=prog.pct+"%";pb.appendChild(pf);
-      b.appendChild(pb);b.appendChild(el("div","dbl",prog.lab));b.classList.add("hasbar");}
-    const go=el("div","dgo");go.appendChild(document.createTextNode(tr().gGo));
-    const a=svg(P_ARROW);a.setAttribute("fill","currentColor");
-    if(lang==="yi")a.style.transform="scaleX(-1)";
-    go.appendChild(a);b.appendChild(go);
-    b.onclick=()=>{fn2();try{window.scrollTo({top:0});}catch(e){}};g.appendChild(b);
+  const choices=[];
+  const door=(cls,t,sub,fn,off,prog)=>{
+    if(["d1","d4","d5"].includes(cls))choices.push({fn,t,pct:prog?prog.pct:0});
+    const main=cls==="d1";
+    const b=el("button","unit door "+cls);b.type="button";
+    if(off)b.disabled=true;
+    if(main){
+      b.appendChild(studioBook());
+      b.appendChild(el("span","unitLevel",tr().lvl+" "+VSETS[wl].n));
+    }else{
+      b.appendChild(studioTile(cls));
+      const a=studioIcon(off?"check":"arrow");a.classList.add("tileArrow");b.appendChild(a);
+    }
+    b.appendChild(el("span","unitTitle",t));
+    b.appendChild(el("span","unitSub",sub));
+    if(prog){
+      const bar=el("span","unitTrack"),fill=el("i");
+      fill.style.width=prog.pct+"%";bar.appendChild(fill);b.appendChild(bar);
+      b.appendChild(el("span","unitCount",prog.lab));
+    }
+    if(main){
+      const start=el("span","launch",prog&&prog.pct?(yi?"גיי ווייטער":"Continue"):(yi?"הויב אָן":"Start lesson"));
+      start.appendChild(studioIcon("arrow"));b.appendChild(start);
+    }
+    b.onclick=()=>{fn();try{window.scrollTo({top:0});}catch(e){}};
+    g.appendChild(b);
   };
   /* Every door used to land on a chooser, and the first two landed on the SAME
      chooser. Each one now sets his level, builds its own queue and opens the
@@ -1136,30 +1089,26 @@ function viewHome(){
   let nWeak=0;
   try{[1,2,V_AFFIX,3,4].forEach(v=>{nWeak+=revWeakIds(v).length;});}
   catch(e){nWeak=allWords().filter(isHardWord).length;}
-  const nDue=dueTotal();
-  door("d1",P_BOOK,"linear-gradient(140deg,#C98400,#E8A317)",tr().homeLesson,
-    tr().homeLessonS+(FX.hero&&rec&&!rec.guest?"":" \u00b7 "+tr().lvl+" "+VSETS[wl].n),
+  door("d1",tr().homeLesson,
+    (yi?"לערן דעם טייטש פון ווערטער אין חומש":"Learn the meanings of words in Chumash"),
     ()=>{atHome=false;fromHome=true;view=1;vwMode="quiz";vwReview=false;
       vsSel=[wl];buildMq(true);lessonOn=!!(mq&&mq.length);render();},false,
     rec&&!rec.guest?lvlProg(VSETS[wl].words.map(w=>"w_"+w.k),VSETS[wl].n,
       wl>0&&levelDone(VSETS,st=>st.words.map(w=>"w_"+w.k),wl-1)?VSETS[wl-1].n:null,VSETS.length):null);
-  door("d4",P_SPROUT,"linear-gradient(140deg,#10B866,#35DC8B)",tr().homeRoot,
+  door("d4",tr().homeRoot,
     tr().homeRootS+(FX.hero&&rec&&!rec.guest?"":" \u00b7 "+tr().lvl+" "+SHSETS[rl].n),
-    ()=>{atHome=false;fromHome=true;view=2;
-      shSel=[rl];dScope="r:all";buildQueue();fitShQueue(rl);
-      lessonOn=!!(dq&&dq.length);render();},false,
+    ()=>{openPath("shoresh");},false,
     rec&&!rec.guest?lvlProg(SHSETS[rl].roots.map(r=>"r_"+r),SHSETS[rl].n,
       rl>0&&levelDone(SHSETS,st=>st.roots.map(r=>"r_"+r),rl-1)?SHSETS[rl-1].n:null,SHSETS.length):null);
   /* MY COPY: prefixes and endings get their own door, like words and shoroshim */
   {const al=Math.min(myLevel(ASETS,aIdsOf),unlockedUpTo(ASETS,aIdsOf));
-   door("d5",ABAND[0].icon,"linear-gradient(140deg,#E8622B,#FFA06B)",
+   door("d5",
     lang==="yi"?"מיינע תחיליות און סופיות":"My prefixes & endings",
     (lang==="yi"?"וואָס יעדער שטיקל מיינט":"What each piece means")+(FX.hero&&rec&&!rec.guest?"":" \u00b7 "+tr().lvl+" "+ASETS[al].n),
-    ()=>{atHome=false;fromHome=true;view=V_AFFIX;aLvl=[al];lsSet("asel",aLvl);syncAfx();
-      aMode="afd";buildAq();lessonOn=!!(aq&&aq.length);render();},false,
+    ()=>{openPath("affix");},false,
     rec&&!rec.guest?lvlProg(ASETS[al].ids,ASETS[al].n,
       al>0&&levelDone(ASETS,aIdsOf,al-1)?ASETS[al-1].n:null,ASETS.length):null);}
-  door("d2",P_TROPHY,"linear-gradient(140deg,#E8622B,#F59E0B)",tr().homeReview,
+  door("d2",tr().homeReview,
     nWeak?(tr().homeReviewS+" \u00b7 "+nWeak):tr().weakNone,
     ()=>{atHome=false;fromHome=true;
       if(!revStart()){view=1;vwMode="quiz";vwReview=true;buildMq(false);
@@ -1169,29 +1118,30 @@ function viewHome(){
      added never met it. It stands on the home screen until he has answered
      anything at all, and then it is gone. */
   if(rec&&!rec.guest&&!hasStarted()&&!rec.placed&&!(FX.teacher&&!melamed))
-    door("dpl",P_STAR,"linear-gradient(140deg,#7C5CFF,#B14BE0)",tr().place,
+    door("dpl",tr().place,
       lang==="yi"?"געפין אויס וואו דו האַלטסט — דו דאַרפסט נישט אָנהויבן פון אָנהייב"
                  :"Find out where you're holding - no need to start from the beginning",
       ()=>{atHome=false;fromHome=true;plQ=null;subView="place";render();});
-  /* the Play door is gone: it did exactly what the Games tab right above it
-     does. His call, 2026-12-22. */
-  /* FX.go: one big button over the doors. It opens whichever of his three
-     lessons he is furthest behind in, so a boy who does not know where to
-     start does not have to choose. */
-  if(FX.go&&rec){
-    const pick=["d1","d4","d5"].filter(k=>acts[k])
-      .sort((a,b)=>acts[a].pct-acts[b].pct)[0];
-    if(pick){
-      const kg=el("button","btn keepgo");kg.type="button";
-      kg.style.cssText="display:block;width:100%;margin:16px 0 4px;padding:18px 16px;font-size:1.25rem;font-weight:800;border-radius:16px";
-      kg.appendChild(document.createTextNode((lang==="yi"?"גיי ווייטער ▸ ":"Keep going ▸ ")));
-      const sm=el("div",null,acts[pick].t);sm.style.cssText="font-size:.9rem;font-weight:500;opacity:.9;margin-top:4px";
-      kg.appendChild(sm);
-      kg.onclick=acts[pick].fn;
-      host.appendChild(kg);
-    }
+  if(rec&&rec.streak){
+    const streak=el("span","dailyStreak",rec.streak+" "+tr().stStreak);
+    profile.appendChild(streak);
+  }
+  if(FX.go&&choices.length){
+    const next=choices.sort((a,b)=>a.pct-b.pct)[0];
+    const kg=el("button","btn keepgo",(yi?"גיי ווייטער · ":"Keep going · ")+next.t);
+    kg.type="button";kg.onclick=next.fn;host.appendChild(kg);
   }
   host.appendChild(g);
+  host.appendChild(homePaths());
+  if(rec&&!rec.guest&&!FX.hero){
+    const totals=allWords().reduce((n,w)=>{
+      const d=rec.skills["w_"+w.k];if(d&&d.m)n.done++;else if(d&&d.a)n.started++;return n;
+    },{done:0,started:0});
+    const summary=el("div","wordSummary",yi?
+      tr().tpWords+" · "+totals.done+" געקענט · "+totals.started+" אָנגעהויבן · "+allWords().length+" אין גאַנצן":
+      tr().tpWords+" · "+totals.done+" learned · "+totals.started+" started · "+allWords().length+" in all");
+    host.appendChild(summary);
+  }
   if(rec){
     /* The medals used to be a label and a row of three little discs that said
        nothing, and the prizes were a second strip under it reading off the
@@ -1200,8 +1150,10 @@ function viewHome(){
        thing that pulls him and it should not be one tap away. */
     const near=medNear(rec,3);
     const card=el("div","mcase");
+    card.tabIndex=0;card.setAttribute("role","button");
+    card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();card.click();}};
     const hd=el("div","mcaseh");
-    hd.appendChild(el("span","ml",tr().badges));
+    hd.appendChild(studioIcon("medal"));hd.appendChild(el("span","ml",tr().badges));
     const cc=el("span","mcc");cc.textContent=medCount(rec)+" / "+MEDALS.length;
     hd.appendChild(cc);
     card.appendChild(hd);
@@ -1224,10 +1176,38 @@ function viewHome(){
     card.onclick=()=>{atHome=false;fromHome=false;subView="badges";render();try{window.scrollTo({top:0});}catch(e){}};
     card.style.cursor="pointer";
     host.appendChild(card);
+    if(rec.guest){
+      const hint=el("div","demoFoot",yi?"דו לערנסט ווי אַ גאַסט. דיין אַרבעט ווערט נישט געהיט.":"Guest progress isn’t saved.");
+      const exit=el("button",null,yi?"מיין כיתה":"My class");exit.type="button";exit.onclick=signOut;
+      hint.appendChild(exit);host.appendChild(hint);
+    }
   }
 }
 /* Hebrew inside an English sentence: each run goes in its own <bdi> so the
    surrounding punctuation stays where it was typed */
+/* Every section as a path - his call, 2026-12-23: the cards on top, and under
+   them all six paths, each with how far along he is. */
+function homePaths(){
+  const yi=lang==="yi";
+  const box=el("div","homePaths");
+  const hd=el("div","hpHead");hd.appendChild(el("h2",null,yi?"מיינע וועגן":"My paths"));
+  hd.appendChild(el("span",null,yi?"טאַפּ אויף אַ וועג":"Tap a path to continue"));box.appendChild(hd);
+  const g=el("div","hpGrid");
+  Object.keys(PATHS).forEach(k=>{
+    const P=PATHS[k],sets=P.sets();if(!sets.length)return;
+    const nDone=sets.filter((s,i)=>pathLevelState(P,sets,i).done).length;
+    const c=pathColor(P.v);
+    const b=el("button","hpTile");b.type="button";
+    b.style.setProperty("--pc","rgb("+c.join(",")+")");
+    b.style.setProperty("--pct",Math.round(100*nDone/sets.length)+"%");
+    const ring=el("span","hpRing");
+    const ic=svg(BANDS[P.v]?BANDS[P.v].icon:"M12 2a10 10 0 100 20 10 10 0 000-20z");ring.appendChild(ic);b.appendChild(ring);
+    b.appendChild(el("span","hpName",yi?P.he:P.en));
+    b.appendChild(el("span","hpSub",nDone+" / "+sets.length+(yi?" לעוועלס":" levels")));
+    b.onclick=()=>openPath(k);
+    g.appendChild(b);});
+  box.appendChild(g);return box;
+}
 function hebIsolate(t){
   const esc=String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   /* A short Hebrew run is held on one line. Letting one wrap inside an English

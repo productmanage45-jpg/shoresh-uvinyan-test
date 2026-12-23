@@ -9,7 +9,7 @@
    The four letter colours - shoresh green, shimush orange, eisan gold, added
    violet - are not touched by any of them. A boy learns to read by those. */
 const SKINS=[
- {id:"",      he:"דער געוויינטלעכער",en:"The usual one",c:["#5B3DF5","#F1EEFB","#FFFFFF"]},
+ {id:"",      he:"דער געוויינטלעכער",en:"The usual one",c:["#5046DB","#F6F7FC","#FFFFFF"]},
  {id:"vald",  he:"וואַלד",            en:"Forest",       c:["#0E7A52","#EAF4EE","#FFFFFF"]},
  {id:"yam",   he:"ים",                en:"Sea",          c:["#1162B8","#E8F1FB","#FFFFFF"]},
  {id:"midbar",he:"מדבר",              en:"Desert",       c:["#9A6413","#F7F0E2","#FFFDF8"]},
@@ -485,6 +485,7 @@ function render_(){
   }
   document.body.classList.toggle("placing",plForce&&subView==="place");
   if(subView==="place")viewPlacement();
+  else if(subView==="path"&&rec)viewPath();
   else if(subView==="badges"&&rec)viewBadges();
   else if(subView==="report"&&rec)viewReport();
   else if(atHome&&rec)viewHome();
@@ -658,7 +659,8 @@ function lessonChrome(){
 (function(){
   const x=$("#lxbtn");
   x.appendChild(svg("M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"));
-  x.onclick=()=>{if(fromHome)goHome();else{lessonOn=false;render();}};
+  x.onclick=()=>{if(typeof pathBack==="function"&&pathBack())return;
+    if(fromHome)goHome();else{lessonOn=false;render();}};
 })();
 /* Once an answer is in, the verdict and the one button that moves on come off
    the card and ride up from the bottom of the screen in a coloured band - the
@@ -789,7 +791,13 @@ setTimeout(()=>{ if(booting){ booting=false; render(); } },10000);
     if(me){welcomed=true;atHome=true;}
   }
   if(rec)lsSet("cur",rec.id);
-  if(booting){ booting=false; render(); }
+  if(booting){
+    booting=false;
+    if(!AUTH.configured&&!learners.length&&!store.failed&&!welcomed&&!subView){
+      rec=guestRec();welcomed=true;atHome=true;
+    }
+    render();
+  }
   const gone=Object.keys(absorbed);
   if(gone.length){
     const tg={}; gone.forEach(i=>tg[absorbed[i]]=1);

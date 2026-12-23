@@ -21,7 +21,7 @@
 const FX_ALL=["go","tabs","teacher","onebar","short","plain","hero"];
 const FX=(function(){
   const cfg=window.SHORESH_CONFIG||{};
-  const on={};
+  const on={tabs:true};
   const c=cfg.changes;
   if(c==="all")FX_ALL.forEach(k=>{on[k]=true;});
   else if(Array.isArray(c))c.forEach(k=>{on[k]=true;});
