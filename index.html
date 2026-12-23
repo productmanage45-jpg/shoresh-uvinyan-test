@@ -1,0 +1,91 @@
+<!doctype html><html><head><link rel="icon" type="image/png" sizes="32x32" href="favicon_32.png?v=f97162f3"><link rel="icon" type="image/png" sizes="192x192" href="favicon_192.png?v=6793969a"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=eef73428"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>שורש ובנין</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js?v=efa3cf73"></script>
+<script src="shim.js?v=391fb6a9"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@400..900&family=Frank+Ruhl+Libre:wght@400;700&family=Rubik:wght@400;500;600;700;800&family=Suez+One&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css?v=551d037f">
+
+<div class="topbar"><div class="lessonbar ui" id="lessonbar">
+  <button type="button" id="lxbtn" aria-label="close"></button>
+  <div class="lbar"><i id="lbarfill"></i></div>
+  <span class="lct" id="lct"></span>
+  <span class="lmed" id="lmed" hidden></span>
+</div><div class="topin ui" id="topin">
+  <div class="brand"><img class="brandtree" src="logo_tree.webp?v=082bdcc1" alt="" width="40" height="40"><b>שרש ובנין</b><span id="subtitle"></span></div>
+  <div class="ctrls">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="lang" id="langsw" hidden>
+      <button type="button" id="lang-yi" aria-pressed="true">אידיש</button>
+      <button type="button" id="lang-en" aria-pressed="false">English</button>
+    </div>
+    <button type="button" class="sndbtn" id="homebtn" aria-label="home"></button>
+    <button type="button" class="sndbtn" id="sndbtn" aria-pressed="true" aria-label="sound" hidden></button>
+    <button type="button" class="sndbtn" id="fsbtn" aria-pressed="false" aria-label="fullscreen" hidden></button>
+    <button type="button" class="sndbtn" id="guidebtn" aria-label="guide"></button>
+    <button type="button" class="sndbtn" id="setbtn" aria-label="settings"></button>
+  </div>
+</div></div>
+
+<div id="tour" hidden>
+  <div class="spot" id="spot"></div>
+  <div class="bub" id="bub" role="dialog" aria-modal="true" aria-live="polite">
+    <div class="bstep" id="bstep"></div>
+    <h3 id="btitle"></h3>
+    <p id="btext"></p>
+    <div class="bdots" id="bdots"></div>
+    <div class="bbtns">
+      <button type="button" class="btn" id="bnext"></button>
+      <button type="button" class="btn ghost" id="bprev"></button>
+      <button type="button" class="bskip" id="bskip"></button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap ui" id="wrap">
+  <section id="view-learn"></section>
+  <section id="view-practice" hidden></section>
+  <section id="view-rules" hidden></section>
+</div>
+
+<script src="js/data/words.js?v=d35764a7"></script>
+<script src="js/data/lists.js?v=baf91421"></script>
+<script src="js/data/strings.js?v=d05a1101"></script>
+<script src="js/app/changes.js?v=50684a9c"></script>
+<script src="js/app/core.js?v=a6d63ba8"></script>
+<script src="js/app/learn.js?v=19658b1b"></script>
+<script src="js/app/posuk.js?v=09d86f18"></script>
+<script src="js/app/words-tab.js?v=f1360df8"></script>
+<script src="js/app/shoresh.js?v=92dac822"></script>
+<script src="js/app/guf-zman.js?v=49fc9ed1"></script>
+<script src="js/app/binyanim.js?v=87fddbaa"></script>
+<script src="js/app/trop.js?v=9b88cf82"></script>
+<script src="js/app/mastery.js?v=c0891913"></script>
+<script src="js/app/rules.js?v=b23662c0"></script>
+<script src="js/app/account.js?v=dd644e18"></script>
+<script src="js/app/rewards.js?v=82f638cc"></script>
+<script src="js/app/settings.js?v=4c6436ff"></script>
+<script src="js/app/guide.js?v=8a4b28a5"></script>
+<script src="js/games/menu.js?v=c13b77bc"></script>
+<script src="js/games/climb.js?v=a5362e7a"></script>
+<script src="js/games/sort.js?v=9d664c77"></script>
+<script src="js/games/mine.js?v=c99f8a1c"></script>
+<script src="js/games/match.js?v=0b5374c6"></script>
+<script src="js/games/build.js?v=faf58e72"></script>
+<script src="js/games/pasuk.js?v=b03a02b9"></script>
+<script src="js/games/family.js?v=caecc64f"></script>
+<script src="js/games/catch.js?v=f239d817"></script>
+<script src="js/games/clock.js?v=5529c67b"></script>
+<script src="js/app/placement.js?v=336c4240"></script>
+<script src="js/app/report.js?v=23e16dd0"></script>
+<script src="js/app/render.js?v=81d54cc1"></script>
+<script src="js/app/keys.js?v=4ba1c3b0"></script>
+<script src="js/app/back.js?v=2f2ab6be"></script>
+<script src="js/app/changes-apply.js?v=38d15d1e"></script>
+
+
+<div style="position:fixed;bottom:8px;left:8px;z-index:99999;background:#d32f2f;color:#fff;font:700 13px/1 system-ui,sans-serif;padding:6px 10px;border-radius:8px;pointer-events:none">TEST COPY · פרובע</div>
+</body></html>
