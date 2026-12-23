@@ -1130,7 +1130,10 @@ function viewHome(){
   /* "וואו האַלט ער?" was buried in the ווערטער tab, so a boy who had just been
      added never met it. It stands on the home screen until he has answered
      anything at all, and then it is gone. */
-  if(rec&&!rec.guest&&!hasStarted()&&!rec.placed&&!(FX.teacher&&!melamed))
+  /* and not once a teacher has put him on a level - the teacher has
+     already said where he holds. His call, 2026-12-23. */
+  const tPlaced=(function(){try{return lvSetsAll().some(x=>tlvOf(x[0])>0);}catch(e){return false;}})();
+  if(rec&&!rec.guest&&!hasStarted()&&!rec.placed&&!tPlaced&&!(FX.teacher&&!melamed))
     door("dpl",tr().place,
       lang==="yi"?"געפין אויס וואו דו האַלטסט — דו דאַרפסט נישט אָנהויבן פון אָנהייב"
                  :"Find out where you're holding - no need to start from the beginning",
