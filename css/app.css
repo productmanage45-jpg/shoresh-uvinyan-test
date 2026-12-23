@@ -3295,3 +3295,45 @@ body[data-game=catch] .field .fall{overflow-wrap:anywhere}
    Light screens only; the boxes keep their own white. */
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--paper:#F1F3E2}}
 :root[data-theme="light"]{--paper:#F1F3E2}
+
+/* ---------- the designer panel (admin only), 2026-12-23 ---------- */
+#designbtn svg{width:22px;height:22px;fill:currentColor}
+#designbtn{color:var(--accent)}
+.dzpanel{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(380px,92vw);z-index:9000;
+  background:var(--panel);color:var(--ink);border-inline-start:1px solid var(--line);box-shadow:-12px 0 40px #0002;
+  display:flex;flex-direction:column;font-family:var(--f-ui)}
+body.dzon .wrap{margin-inline-end:min(380px,0px)}
+@media (min-width:1200px){body.dzon .wrap,body.dzon .topin{margin-inline-end:380px}}
+.dzhead{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dzhead b{font:800 1.2rem var(--f-ui)}
+.dzonly{flex:1;color:var(--muted);font-size:.8rem;font-weight:600}
+.dzx{border:0;background:var(--panel2);color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:1.4rem;cursor:pointer;line-height:1}
+.dztabs{display:flex;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dztabs button,.dzseg button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  border-radius:10px;padding:8px 6px;font:700 .85rem var(--f-ui);cursor:pointer;white-space:nowrap}
+.dztabs button[aria-pressed="true"],.dzseg button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:transparent}
+.dzbody{flex:1;overflow:auto;padding:6px 18px 18px}
+.dzsec{font:800 .8rem var(--f-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.dznote{color:var(--muted);font-size:.85rem;margin:8px 0}
+.dzseg{display:flex;gap:6px;margin-top:12px}
+.dzrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dzrow>span{flex:1;font-weight:600}
+.dzrow input[type=color]{width:46px;height:32px;border:1px solid var(--line);border-radius:8px;padding:0;background:none;cursor:pointer}
+.dzreset{border:0;background:none;color:var(--muted);font-size:1.1rem;cursor:pointer}
+.dztext input{flex:1.4;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:inherit}
+.dzlooks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dzlook{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border-radius:14px;
+  border:2px solid var(--line);background:var(--panel2);color:var(--ink);font:700 .9rem var(--f-ui);cursor:pointer}
+.dzlook.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.dzsw{display:flex;gap:4px}.dzsw i{width:26px;height:26px;border-radius:50%;border:1px solid #0002}
+.dzlist{display:flex;flex-direction:column;gap:6px}
+.dzitem{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);cursor:grab}
+.dzitem.off .dzname{opacity:.45;text-decoration:line-through}
+.dzitem.drag{opacity:.5}.dzitem.over{border-color:var(--accent)}
+.dzgrip{color:var(--muted);letter-spacing:-2px}
+.dzname{flex:1;font-weight:600;font-size:.92rem}
+.dzmini{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:4px 8px;font:700 .78rem var(--f-ui);cursor:pointer}
+.dzmini:disabled{opacity:.35;cursor:default}
+.dzwide{width:100%;margin-top:14px}
+.dzrange{display:flex;align-items:center;gap:12px}.dzrange input{flex:1}.dzrange b{min-width:52px;text-align:end}
+.dzfoot{padding:12px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem;font-weight:600}
