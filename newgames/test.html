@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שורש ובנין</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#52381f,#20170f 88%);margin:0;min-height:100svh;color:#fff2ce;font:600 15px system-ui;text-align:center}
+header,nav{display:flex;align-items:center;justify-content:center;gap:6px;height:42px}
+header b{font: bold 21px Arial}
+nav{margin-bottom:5px}
+button,select{border:1px solid #ab8551;color:inherit;background:#422b18;padding:6px 12px;border-radius:13px;cursor:pointer;font:inherit}
+button[aria-pressed=true]{background:#ffce72;color:#402410;border-color:#ffe8bf}
+main{margin:auto;width:min(100%,calc((100svh - 94px) * var(--ratio)),540px)}
+@media(max-width:380px){button,select{padding:5px 8px;font-size:14px}}
+</style>
+<header><b>שורש ובנין</b><select id="level" aria-label="Level"></select><button id="lang"></button><button id="reset" aria-label="Restart">↻</button></header>
+<nav><button></button><button></button><button></button></nav>
+<main id="game"></main>
+<script src="js/balldrop2.js"></script>
+<script src="js/flow.js"></script>
+<script src="js/wordfind.js"></script>
+<script>
+(()=>{
+const roots=[
+["וַיֹּאמֶר","אמר","אָמַרְתִּי"],["וַיִּשְׁמַע","שמע","שָׁמַעְתָּ"],["וַיִּכְתֹּב","כתב","כָּתַב"],
+["וַיִּשְׁלַח","שלח","שָׁלַח"],["וַיִּקְרָא","קרא","קָרָא"],["וַיִּזְכֹּר","זכר","זָכַר"],
+["וַיִּפְתַּח","פתח","פָּתַח"],["וַיְבָרֶךְ","ברכ","בֵּרַךְ"],["וַיִּשְׁמֹר","שמר","שָׁמַר"],
+["וַיֵּלֶךְ","הלכ","הָלַךְ"],["וַיִּמְצָא","מצא","מָצָא"],["וַיַּעֲמֹד","עמד","עָמַד"],
+["וַיְדַבֵּר","דבר","דִּבֵּר"],["וַיַּעֲבֹר","עבר","עָבַר"],["וַיֹּאכַל","אכל","אָכַל"]];
+const words=[["אֶרֶץ","Land","לאַנד"],["מַיִם","Water","וואַסער"],["עֵץ","Tree","בוים"],["לֶחֶם","Bread","ברויט"],["שֶׁמֶשׁ","Sun","זון"],["יוֹם","Day","טאָג"],["שָׁמַיִם","Sky","הימל"],["אֶבֶן","Stone","שטיין"],["בַּיִת","House","הויז"],["אֲבָנִים","Stones","שטיינער"],["חַלּוֹנוֹת","Windows","פענצטער"]];
+const others=[["p","וְ","and","און"],["p","בְּ","in","אין"],["p","מִ","from","פון"],["e","נוּ","our","אונזער"],["e","כֶם","your (pl.)","אייער"],["e","הֶם","their","זייער"]];
+const $=id=>document.getElementById(id),tabs=[...document.querySelectorAll("nav button")],sel=$("level");
+let game,which=2,yi=false;
+function mix(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){
+ game?.destroy();const n=+sel.value||1,stage=1+[4,10,11,12,15,16,17,26,33,38,45].filter(x=>n>=x).length;
+ sel.replaceChildren(...Array.from({length:48},(_,i)=>new Option((yi?'שטאפל ':'Level ')+(i+1),i+1)));sel.value=n;
+ $('lang').textContent=yi?'English':'אידיש';
+ tabs.forEach((b,i)=>{b.textContent=(yi?['פרוכט','ליניעס','זוך דעם שורש']:['Drop','Lines','Shoresh Search'])[i];b.setAttribute('aria-pressed',i===which)});
+ $('game').style.setProperty('--ratio',[480/714,540/744,540/776][which]);
+ const items=[...words.map(([a,b,y],i)=>({a:[a],b:yi?y:b,kind:"w",id:"w"+i})),...roots.map(([a,b,z],i)=>({a:[a,z],b,kind:"s",id:"s"+i})),...others.map(([kind,a,b,y],i)=>({kind,a:[a],b:yi?y:b,id:"x"+i}))];
+ function lesson(k){
+   const kinds=n<4?'w':n<10?'ws':n<15?'wsp':'wspe',list=mix(items.filter(a=>kinds.includes(a.kind))),out=[];
+   while(out.length<k&&list.length){
+    const i=list.findIndex(a=>a.kind===kinds[out.length%kinds.length]);
+    out.push(list.splice(Math.max(i,0),1)[0]);
+   }
+   return out.map((a,i)=>({...a,sk:[a.id],mastered:i>=6}));
+ }
+ game=[createBallDrop2,createFlowGame,createWordFind][which]($("game"),{
+  level:{n,stage},assetBase:"img/"+["drop","flow","find"][which]+"/",worldBase:"img/world/",
+  lang:yi?"yi":"en",hebFont:"Arial, sans-serif",uiFont:"system-ui",
+  getItems:()=>lesson(14),getPairs:k=>lesson(k).map(o=>({...o,a:o.a[0]})),
+  getWords:k=>mix(items.filter(a=>a.kind===(n<=3?"w":"s"))).slice(0,k).map(o=>({
+    clue:n<=3?o.b:o.a[0],answer:n<=3?o.a[0]:o.b,reveal:n<=3?o.a[0]:o.b,id:o.id,kind:o.kind,sk:[o.id]})),
+  onMerge:e=>console.log(e),onConnect:(p,ok)=>console.log(p,ok),onFind:(p,ok)=>console.log(p,ok),onGameOver:r=>console.log(r)
+ });
+ $('game').firstChild.focus({preventScroll:true});
+}
+tabs.forEach((b,i)=>b.onclick=()=>{which=i;start()});sel.onchange=start;$('reset').onclick=start;$('lang').onclick=()=>{yi=!yi;start()};start()
+})();
+</script>
+</html>
