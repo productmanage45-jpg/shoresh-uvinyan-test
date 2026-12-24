@@ -1,6 +1,6 @@
 function createRootSearch(container,opts){
   "use strict";
-  // Level, stage, width, clues, directions, similar letters %, earth, gold, cross, hidden, decoys
+  // Level, stage, width, clues, directions, similar letters %, covers, bonus, cross, hidden, decoys
   const levels=[
     [1, 1, 6, 4, 2, 11, 0, 0, 0, 0, 0],
     [2, 1, 6, 4, 2, 12, 0, 0, 0, 0, 0],
@@ -52,10 +52,10 @@ function createRootSearch(container,opts){
     [48, 12, 9, 8, 4, 74, 3, 1, 1, 1, 3]
   ];
   const strings={
-    en:["Roots","Board","Hint","Choose a clue and trace the letters.","Find a root beside the soil to brush it away.","The golden root scores double.","Two finds uncover the hidden clue.","Try again","Beautiful!","Next field","All three fields complete!","Play again","Opening the garden…","Check the image folder","No usable words","Score","Words","Trace the Hebrew word for each meaning.","This clue opens after two finds.","Find a nearby root first.","The first letter is glowing.","Gold"],
-    yi:["שרשים","ברעט","הילף","קלייב אַ וואָרט און צייכן אָן דעם שורש.","געפין אַ שורש לעבן דער ערד זי אוועקצורוקן.","דער גאָלדענער שורש גיט טאָפלטע פונקטן.","נאָך צוויי שרשים זעט מען דאָס באַהאַלטענע וואָרט.","פרוּו ווידער","זייער גוט!","ווייטער","אַלע דריי פעלדער זענען גרייט!","נאָכאַמאָל","דער גאָרטן עפנט זיך…","קוק איבער די בילדער","עס פעלן ווערטער","פונקטן","ווערטער","געפין דאָס לשון קודש וואָרט לויטן טייטש.","נאָך צוויי שרשים עפנט זיך דאָס וואָרט.","געפין קודם אַ שורש דערנעבן.","דער ערשטער אות שיינט.","גאָלד"]
+    en:["Roots","Board","Hint","Select a clue and trace its answer","Find a word nearby to reveal a letter","The ×2 clue earns double points","Two finds reveal the hidden clue","Try again","Board clear","Next board","Level clear","Play again","","","No usable words","Score","Words","Trace the Hebrew word","Find two answers first","Find a word nearby","First letter highlighted"],
+    yi:["שרשים","ברעט","הילף","קלייב אַ וואָרט און צייכן אָן דעם שורש","געפין אַ וואָרט דערנעבן צו זען דעם אות","דאָס וואָרט מיט ×2 גיט טאָפלטע פונקטן","געפין צוויי ווערטער צו זען דאָס באַהאַלטענע וואָרט","פרוּו ווידער","ברעט פארטיק","ווייטער","שטאפל פארטיק","נאָכאַמאָל","","","עס פעלן ווערטער","פונקטן","ווערטער","געפין דאָס לשון קודש וואָרט","געפין ערשט צוויי ווערטער","געפין אַ וואָרט דערנעבן","דער ערשטער אות שיינט"]
   };
-  const [level,zone,n,amount,dirs,similar,earth,golden,cross,hide,decoys]=levels[(opts.level?.n||1)-1],
+  const [level,zone,n,amount,dirs,similar,covers,hasBonus,cross,hide,decoys]=levels[(opts.level?.n||1)-1],
     stage=opts.level?.stage||zone, S=strings[opts.lang==="yi"?"yi":"en"],
     c=document.createElement("canvas"),g=c.getContext("2d"),events=new AbortController(),
     reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
@@ -64,15 +64,13 @@ function createRootSearch(container,opts){
     rev=s=>[...s].reverse().join(""),pick=a=>a[Math.floor(Math.random()*a.length)],
     seq=k=>Array.from({length:k},(_,i)=>i),clamp=x=>Math.min(1,Math.max(0,x)),
     col=i=>i%n,row=i=>Math.floor(i/n),cx=i=>X+size*(col(i)+.5),cy=i=>Y+size*(row(i)+.5),
-    near=(a,b)=>Math.abs(col(a)-col(b))+Math.abs(row(a)-row(b))===1,
-    colors=["#168786","#8c4735","#4d70a3","#8661a3","#d59438","#c9374e","#4b833b","#a25680"],
-    names=["normal","selected","found","soil","root","tip","mound","dust","sprout","sapling","young","tree"+stage,"chip","chosen","solved","seed","hint","star","paper","ribbon","crate","land"+stage],art={};
-  c.style.cssText="display:block;margin:auto;width:100%;max-width:min(540px,69svh);aspect-ratio:540/776;touch-action:none;user-select:none;background:#372116;cursor:pointer;border-radius:20px";
+    near=(a,b)=>Math.abs(col(a)-col(b))+Math.abs(row(a)-row(b))===1;
+  c.style.cssText="display:block;margin:auto;width:100%;max-width:min(540px,69svh);aspect-ratio:540/776;touch-action:none;user-select:none;background:#070b16;cursor:pointer;border-radius:20px";
   c.tabIndex=0;c.setAttribute("aria-label",S[level<4?17:3]);container.appendChild(c);
-  let items=[],answers,tiles,paths,covered,stamp,chosen,hidden,gold,solved,wrong,
+  let items=[],answers,tiles,paths,covered,stamp,chosen,hidden,bonus,solved,wrong,
     board=0,score=0,found=0,penalties=0,stars=0,win=null,done=false,time=0,
     tap=-1,pointer=null,trace=[],flash=null,review=null,notice="",until=0,hint=null,
-    lastGrowth=-2,paused=false,dead=false,raf,prev,audio,error="",loaded=0,ratio=1;
+    lastGrowth=-2,paused=false,dead=false,raf,prev,audio,error="",ratio=1;
   const cache={},axes=[[-1,0],[0,1],[-1,1],[1,1]];
   // Generate all geometry once per length. Reverse is the same physical line.
   function segments(len){
@@ -168,10 +166,10 @@ function createRootSearch(container,opts){
     while(items.length&&!generate()){items.pop();answers.pop()}
     if(!items.length){error=S[14];return}
     solved=items.map(()=>null);wrong=new Set();covered=new Set();stamp=Array(n*n).fill(-1);
-    hidden=hide&&items.length>=3?items.length-1:-1;gold=golden?Math.min(1,items.length-1):-1;
+    hidden=hide&&items.length>=3?items.length-1:-1;bonus=hasBonus?Math.min(1,items.length-1):-1;
     const used=new Set(paths.flat());
     for(const v of shuffle(seq(n*n))){
-      if(covered.size>=earth)break;
+      if(covered.size>=covers)break;
       if(!used.has(v)&&paths.some((p,i)=>!locked(i)&&p.some(w=>near(v,w))))covered.add(v);
     }
     chosen=0;win=pointer=hint=flash=review=null;trace=[];tap=-1;lastGrowth=-2;
@@ -208,127 +206,150 @@ function createRootSearch(container,opts){
     cancel();
     if(locked(i)){message(S[18]);return}
     if(solved[i])return;
-    solved[i]={t:time,p:paths[i]};lastGrowth=time;found++;score+=i===gold?200:100;
+    solved[i]={t:time,p:paths[i]};lastGrowth=time;found++;score+=i===bonus?200:100;
     for(const v of covered)if(paths[i].some(w=>near(v,w))){covered.delete(v);stamp[v]=time}
     hint=flash=null;review=i;until=time+1.66;sound("good");
     if(solved[chosen])chosen=chooseOpen();
     if(count()===items.length){win=time;stars=penalties===0?3:penalties<=2?2:1;sound("win")}
     opts.onFind?.(items[i],true);
   }
-  function img(key,x,y,w,h=w){
-    if(art[key]?.naturalWidth)g.drawImage(art[key],x-w/2,y-h/2,w,h);
+  const cyan="#44e7ff",white="#f5f9ff",muted="#a1b2ce",coral="#ff726e",
+    palette=[cyan,"#b491ff","#ff6cc9","#b4f454","#ffbd54","#548cff",coral,"#66ffdb","#f09aff","#a1bfff"];
+  function ramp(gradient,...colors){
+    colors.forEach((a,i)=>gradient.addColorStop(i/(colors.length-1),a));return gradient;
   }
-  function type(s,x,y,px,width,color="#40200d",he=false){
-    s=String(s);const rtl=/[א-ת]/.test(s),font=(rtl&&he?opts.hebFont:opts.uiFont)||"Arial, sans-serif";
-    g.textAlign="center";g.direction=rtl?"rtl":"ltr";g.textBaseline="alphabetic";
-    g.font="bold "+px+"px "+font;
-    g.font="bold "+Math.min(px,px*width/Math.max(1,g.measureText(s).width))+"px "+font;
-    g.fillStyle=color;const m=g.measureText(s);
-    const base=y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
-    if(color==="#fffdec"){
-      g.lineJoin="round";g.lineWidth=px*.125;g.strokeStyle="#48230f";g.strokeText(s,x,base,width);
+  function vertical(y,h,...colors){return ramp(g.createLinearGradient(0,y,0,y+h),...colors)}
+  function backdrop(){
+    g.setTransform(c.width/W,0,0,c.height/H,0,0);
+    g.fillStyle=vertical(0,H,"#101932","#0a1022","#050811");g.fillRect(0,0,W,H);
+    g.lineJoin=g.lineCap="round";
+  }
+  function shape(fill,border,width=1){
+    if(fill){g.fillStyle=fill;g.fill()}
+    if(border){g.strokeStyle=border;g.lineWidth=width;g.stroke()}
+  }
+  function box(x,y,w,h,r,fill,border,width){
+    g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,r);shape(fill,border,width);
+  }
+  function disc(x,y,r,fill,border,width){
+    g.beginPath();g.arc(x,y,r,0,2*Math.PI);shape(fill,border,width);
+  }
+  function label(value,x,y,max,w,color=white,he=false,wrap=false){
+    const s=String(value),rtl=/[א-ת]/.test(s),family=(he&&rtl?opts.hebFont:opts.uiFont)||"Arial, sans-serif";
+    g.direction=rtl?"rtl":"ltr";g.textAlign="center";g.textBaseline="alphabetic";
+    const font=px=>"600 "+px+"px "+family;
+    g.font=font(max);
+    const fit=t=>max*Math.min(1,w/Math.max(1,g.measureText(t).width));
+    let lines=[s],z=fit(s);
+    if(wrap&&z<max*.8)for(let j=1;j<s.length-1;j++)if(s[j]===" "){
+      const a=[s.slice(0,j),s.slice(j+1)],u=Math.min(max*.72,...a.map(fit));
+      if(u>z){z=u;lines=a}
     }
-    g.fillText(s,x,base,width);
+    g.fillStyle=color;g.font=font(z);
+    lines.forEach((a,i)=>{
+      const m=g.measureText(a);
+      g.fillText(a,x,y+(i-(lines.length-1)/2)*z*1.16+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,w);
+    });
   }
-  // Keep vowels attached to their base. Only mark a complete ordered
-  // match, never a guessed partial root when a letter is missing.
+  function icon(kind,x,y,tint=muted){
+    g.save();g.translate(x,y);g.beginPath();
+    if(kind===0){
+      g.moveTo(-5,-11);g.lineTo(-14,-3);g.lineTo(-5,5);g.moveTo(-13,-3);g.lineTo(5,-3);
+      g.bezierCurveTo(17,-3,17,13,5,13);g.lineTo(-3,13);
+    }else if(kind===1){
+      g.arc(0,0,12,-2.4,2.85);g.moveTo(-10,-14);g.lineTo(-10,-6);g.lineTo(-2,-6);
+    }else{
+      g.arc(0,-4,10,2.1,Math.PI*2+.99);g.lineTo(4,8);g.lineTo(-4,8);g.lineTo(-5,5);g.moveTo(-3,13);g.lineTo(3,13);
+    }
+    shape(null,tint,2.45);g.restore();
+  }
+  function pulse(x,y,r,u,color){
+    if(u<0||u>=1)return;
+    g.save();g.globalAlpha*=1-u;disc(x,y,r*(.45+.85*u),null,color,2.5*(1-u)+.5);
+    for(let j=0;j<5;j++){
+      const a=j*1.256+.4,d=r*(.61+u);
+      disc(x+d*Math.cos(a),y+d*Math.sin(a),1.9*(1-u),white);
+    }
+    g.restore();
+  }
+  function finishPanel(title,points,stars,action,y){
+    g.fillStyle="#050913ec";g.fillRect(0,0,W,H);
+    label(title,W/2,y-175,35,W-60);
+    label(points,W/2,y-112,31,W-50,cyan);
+    for(let i=0;i<3&&stars;i++){
+      const x=W/2+(i-1)*38;
+      g.beginPath();
+      for(let j=0;j<10;j++){
+        const a=j*Math.PI/5-Math.PI/2,r=j%2?6:13;
+        g.lineTo(x+r*Math.cos(a),y-65+r*Math.sin(a));
+      }
+      g.closePath();shape(i<stars?palette[4]:null,i<stars?palette[4]:"#54617a",1.6);
+    }
+    box(W/2,y,248,54,27,"#162c41",cyan,1.6);label(action,W/2,y,23,212);
+  }
   function explanation(i){
     const s=items[i].clue,a=answers[i],units=s.match(/[א-ת][\u0591-\u05c7]*/gu)||[];
     const marks=[];let j=a.length-1;
     for(let k=units.length-1;k>=0&&j>=0;k--)if(norm(units[k])===a[j]){marks.push(k);j--}
-    if(j>=0||level<4||norm(s).length!==units.length||/\s/.test(s))type(s,364,105,29,210,undefined,true);
+    if(j>=0||level<4||norm(s).length!==units.length||/\s/.test(s))label(s,364,105,29,210,undefined,true);
     else{
       const z=Math.min(32,210/units.length),gap=z*.75;
-      units.forEach((u,k)=>type(u,364+((units.length-1)/2-k)*gap,105,z,gap*1.18,marks.includes(k)?"#04704d":"#895f43",true));
+      units.forEach((u,k)=>label(u,364+((units.length-1)/2-k)*gap,105,z,gap*1.18,marks.includes(k)?"#44e7ff":"#b5bfd4",true));
     }
-    type("↔",243,105,21,30);type(a,145,105,28,150,"#056342",true);
+    label("↔",243,105,21,30);label(a,145,105,28,150,"#44e7ff",true);
   }
   function chip(i){
     const cols=Math.ceil(items.length/2),row=+(i>=cols),num=row?items.length-cols:cols;
     const pitch=Math.min(185,518/num);
     return {x:270+((num-1)/2-(i%cols))*pitch,y:158+row*57,w:pitch-4};
   }
-  function root(p,i,u){
-    const first=p[0],last=p.at(-1),x=cx(first),y=cy(first),dx=cx(last)-x,dy=cy(last)-y,
-      length=Math.hypot(dx,dy)*u;
+  function capsule(p,h,active,u=1){
+    if(!p.length)return;
+    const x=cx(p[0]),y=cy(p[0]),dx=cx(p.at(-1))-x,dy=cy(p.at(-1))-y,
+      len=Math.hypot(dx,dy)*u,r=size*.395;
     g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));
-    g.beginPath();g.moveTo(0,0);g.lineTo(length,0);g.lineCap="round";g.lineWidth=size*.37;
-    g.strokeStyle="#633619";g.stroke();g.lineWidth=size*.295;g.strokeStyle=i===gold?"#df9809":colors[i];g.stroke();
-    if(!reduced){g.shadowColor="#ffcf39";g.shadowBlur=6}
-    if(length>0)img("root",length*.5,0,length,size*.67);
-    if(u<1)img("tip",length,0,size*.78);
+    g.shadowBlur=active?9:4;g.shadowColor=h+"70";
+    box(len/2,0,len+2*r,r*2,r,vertical(-r,r*2,h+(active?"58":"26"),h+(active?"2c":"09")),h,active?3:2.25);
     g.restore();
   }
   function draw(){
     if(dead)return;
-    g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,W,H);
-    img("land"+stage,270,388,W,H);
-    if(error||!solved){
-      img("paper",270,380,470,91);type(error||S[12]+" "+Math.floor(100*loaded/names.length)+"%",270,380,22,395,art.paper?.naturalWidth?"#40200d":"white");return;
-    }
-    const progress=count(),all=progress===items.length,age=win===null?-1:time-win,
-      pop=reduced?0:Math.sin(clamp((time-lastGrowth)*2.5)*Math.PI),pulse=reduced?.5:(1+Math.sin(6*time))/2;
-    img("paper",96,44,178,72);
-    type(S[1]+" "+(board+1)+"/3",96,30,17,140);
-    type(S[level<4?16:0]+" "+progress+"/"+items.length,96,56,20,142,"#17583e");
-    img("paper",444,44,174,72);img("hint",394,44,56);
-    type(S[2],469,44,20,94);
-    const plant=all?"tree"+stage:progress===0?"sprout":progress/items.length<.5?"sapling":"young",
-      w=(all?116:70+progress/items.length*46)*(1+.12*pop);
-    img(plant,270,89-Math.min(80,w*.81)*.5,w,Math.min(80,w*.81));
-    img("paper",270,105,518,54);
+    backdrop();
+    if(error||!solved){label(error,270,380,21,460);return}
+    const progress=count(),age=win===null?-1:time-win;
+    label(S[1]+"  "+(board+1)+"/3",78,38,21,133,muted);
+    label(progress+"/"+items.length,202,38,24,90,cyan);
+    label(S[15]+"  "+score,333,38,21,153);
+    icon(2,450,38,cyan);label(S[2],496,38,18,66,muted);
     if(review!==null&&time<until)explanation(review);
-    else type(time<until?notice:all?S[8]:S[level<4?17:3],270,105,20,455);
+    else if(time<until&&notice){
+      g.globalAlpha=clamp((until-time)*2);label(notice,270,95,21,480,muted);g.globalAlpha=1;
+    }
     items.forEach((a,i)=>{
-      const {x,y,w}=chip(i),ok=solved[i];
-      img(ok?"solved":chosen===i?"chosen":"chip",x,y,w,77);
-      type(locked(i)?"?":ok?a.reveal||answers[i]:a.clue,x,y,27,w*.78,"#362011",true);
-      if(i===gold)img("star",x-w*.39,y-15,25);
-      if(ok)img("seed",x+w*.39,y-13,18);
+      const {x,y,w}=chip(i),ok=solved[i],focus=i===chosen&&!ok,
+        tint=i===bonus&& !ok?palette[4]:muted;
+      box(x,y,w-6,49,16,focus?vertical(y-25,50,"#15364c","#10223b"):ok?"#101829":"#172139",focus?cyan:ok?palette[i]+"77":null,focus?1.8:1);
+      label(locked(i)?"?":ok?a.reveal||answers[i]:a.clue,x,y,27,w-19,ok?muted:white,true);
+      if(i===bonus&&!ok)label("×2",x+w*.34,y-17,14,24,tint);
     });
-    g.fillStyle="#422311";g.fillRect(12,Y-6,516,516);
-    img("crate",270,Y+255,540,527);
-    const lit=new Set();
-    solved.forEach(a=>{if(a)for(const v of a.p)lit.add(v)});
-    for(let v=0;v<n*n;v++){
-      const x=cx(v),y=cy(v);
-      img("soil",x,y,size*1.09);
-      const key=trace.includes(v)?"selected":lit.has(v)?"found":"normal";
-      img(key,x,y,size*.945);
-    }
-    solved.forEach((a,i)=>{if(a)root(a.p,i,reduced?1:clamp((time-a.t)*2.3))});
-    if(trace.length>1){
-      g.beginPath();trace.forEach((v,i)=>i?g.lineTo(cx(v),cy(v)):g.moveTo(cx(v),cy(v)));
-      g.lineWidth=size*.30;g.lineCap="round";g.strokeStyle="#0094c566";g.stroke();
+    solved.forEach((a,i)=>{
+      if(!a)return;
+      const u=reduced?1:clamp((time-a.t)*4);
+      capsule(a.p,palette[i],false,1-(1-u)**3);
+      if(!reduced)pulse(cx(a.p.at(-1)),cy(a.p.at(-1)),size*.48,(time-a.t-.14)*2.9,palette[i]);
+    });
+    if(trace.length)capsule(trace,cyan,true);
+    if(flash&&time-flash.t<.4){
+      g.globalAlpha=1-(time-flash.t)*2.5;capsule(flash.p,coral,true);g.globalAlpha=1;
     }
     for(let v=0;v<n*n;v++){
       const x=cx(v),y=cy(v);
-      if(covered.has(v)){img("mound",x,y,size*.86);continue}
-      if(stamp[v]>0&&time-stamp[v]<.44&&!reduced)img("dust",x,y,size);
-      if(flash&&time-flash.t<.44&&flash.p.includes(v)){
-        g.fillStyle="rgba(215,42,31,"+(.52*(1-(time-flash.t)/.44))+")";g.fillRect(x-size*.4,y-size*.4,size*.8,size*.8);
-      }
-      if(hint&&time<hint.t+2.8&&hint.v===v)img("dust",x,y,size*(.92+pulse*.23));
-      if(lit.has(v)){g.shadowBlur=2;g.shadowColor="#321500"}
-      type(tiles[v],x,y,Math.min(46,size*.62),size*.71,lit.has(v)?"#fffdec":"#321c0d",true);
-      g.shadowBlur=0;
+      if(covered.has(v)){box(x,y,size*.7,size*.7,9,"#1b253b");continue}
+      if(hint&&time<hint.t+2.8&&hint.v===v)disc(x,y,size*.39,"#ffc35b27",palette[4],2.2);
+      if(!reduced&&stamp[v]>0&&time-stamp[v]<.3)g.globalAlpha=clamp((time-stamp[v])/.3);
+      label(tiles[v],x,y,Math.min(44,size*.585),size*.78,white,true);g.globalAlpha=1;
     }
-    if(!reduced)solved.forEach(a=>{
-      if(!a||time-a.t>.85)return;
-      const u=(time-a.t)/.85;
-      g.globalAlpha=1-u;
-      for(const v of a.p)img("dust",cx(v),cy(v)-size*u*.56,size*.87);
-      g.globalAlpha=1;
-    });
-    if(age>=1.85){
-      g.fillStyle="#25180ea8";g.fillRect(0,0,W,H);
-      img("paper",270,388,454,358);img("ribbon",270,245,489,87);
-      type(S[board===2?10:8],270,245,28,339,"white");
-      img("tree"+stage,270,348,174,146);
-      for(let i=0;i<stars;i++)img("star",270+(i-(stars-1)/2)*57,427,57);
-      type(S[15]+" "+score,270,473,23,220);
-      img("ribbon",270,531,332,68);type(S[board===2?11:9],270,531,22,210,"white");
-    }
+    if(age>=1.85)finishPanel(S[board===2?10:8],S[15]+"  "+score,stars,S[board===2?11:9],531);
   }
   function on(name,fn,el=c){el.addEventListener(name,fn,{signal:events.signal})}
   function point(e){
@@ -345,7 +366,7 @@ function createRootSearch(container,opts){
       else board++;
       setup();return;
     }
-    if(x>=357&&y<81){
+    if(x>=423&&y<81){
       cancel();hint={v:paths[chosen][0],t:time};penalties++;message(S[20],2.8);return;
     }
     if(v<0){
@@ -382,15 +403,10 @@ function createRootSearch(container,opts){
     c.height=Math.round(H*ratio);draw();
   }
   const observer=new ResizeObserver(resize);observer.observe(c);on("resize",resize,window);resize();
-  for(const name of names){
-    const a=art[name]=new Image();
-    a.onload=()=>{if(dead)return;if(++loaded===names.length){setup();if(!paused)raf=requestAnimationFrame(loop)}draw()};
-    a.onerror=()=>{error=S[13];draw()};
-    a.src=(name.startsWith("land")?(opts.worldBase??"img/world/"):(opts.assetBase??"img/find/")).replace(/\/?$/,"/")+name+".webp";
-  }
+  setup();draw();raf=requestAnimationFrame(loop);
   return {
     pause(){if(dead||paused)return;paused=true;cancelAnimationFrame(raf);cancel();audio?.suspend()},
     resume(){if(dead||!paused)return;paused=false;prev=null;audio?.resume();if(solved&&!done)raf=requestAnimationFrame(loop)},
-    destroy(){if(dead)return;dead=true;events.abort();observer.disconnect();cancelAnimationFrame(raf);audio?.close();for(const a of Object.values(art))a.onload=a.onerror=null;c.remove()}
+    destroy(){if(dead)return;dead=true;events.abort();observer.disconnect();cancelAnimationFrame(raf);audio?.close();c.remove()}
   };
 }

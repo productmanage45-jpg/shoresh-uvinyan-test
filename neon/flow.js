@@ -1,6 +1,6 @@
 function createWaterLines(container,opts){
   "use strict";
-  // Level, landscape, width, pairs, cumulative features (rock, bridge, wall, lamp).
+  // Level, stage, width, pairs, cumulative features (rock, bridge, wall, advanced).
   const levels=[
     [1, 1, 5, 4, 0],
     [2, 1, 5, 4, 0],
@@ -52,10 +52,10 @@ function createWaterLines(container,opts){
     [48, 12, 8, 10, 4]
   ];
   const copy={
-    en:["Pairs","Watered","Board","Undo","Restart","Hint","Some of the field is still dry","Connect each pair and water every plot.","Rocky plots need no water.","Cross the bridge straight in both directions.","Water cannot pass through stone walls.","Route the marked pair through its lamp.","Follow the sparkling stretch of channel.","Try a different well","Field watered!","Harvest complete!","Next field","Play again","Opening the field…","Check the image folder","No pairs available","Score","Use the marked pair to light the lamp.","Both channels must cross the bridge."],
-    yi:["פאָרן","באַוואַסערט","ברעט","צוריק","פון אָנהייב","הילף","אַ טייל פון פעלד איז נאָך טרוקן","פארבינד די ווערטער און גיב וואַסער צום גאַנצן פעלד.","ביי אַ שטיין דאַרף מען ניט קיין וואַסער.","פיר וואַסער גלייך אין ביידע ריכטונגען איבער דער בריק.","וואַסער קען ניט דורכגיין אַ מויער.","פיר די אָנגעצייכנטע פאָר דורך דער לאָמפ.","גיי נאָכן בליצנדיקן וועג.","פרוּו אַן אַנדער קוואַל","דאָס פעלד איז באַוואַסערט!","זייער גוט!","ווייטער","נאָכאַמאָל","מען גרייט צו דאָס פעלד…","קוק איבער די בילדער","עס פעלן ווערטער","פונקטן","צינד אָן דעם לאָמפ מיט דער ריכטיקער פאָר.","פיר וואַסער אין ביידע ריכטונגען איבער דער בריק."]
+    en:["Pairs","Covered","Board","Undo","Reset","Hint","Fill the remaining squares","Connect pairs and fill every square","Skip blocked squares","Go straight across bridges","Route around walls","Cover every open square","Follow the amber line","Try another tile","Board clear","Level clear","Next board","Play again","","","No pairs available","Score"],
+    yi:["פאָרן","באדעקט","ברעט","צוריק","פון אָנהייב","הילף","פיל אויס די ליידיקע קעסטלעך","פארבינד די ווערטער און פיל אויס דאָס ברעט","לאָז אויס די בלאקירטע קעסטלעך","גיי גלייך איבער דער בריק","גיי אַרום די ווענט","פיל אויס דאָס גאַנצע ברעט","גיי נאָכן געלן שטריך","פרוּו אַן אַנדער וואָרט","ברעט פארטיק","שטאפל פארטיק","ווייטער","נאָכאַמאָל","","","עס פעלן ווערטער","פונקטן"]
   };
-  // BANK: one row per unique layout. Rating:size/rock/bridge/lamp/walls:paths.
+  // Rating : size, gap, bridge, pack flag, wall edges : solution paths
   const bank=`425:2~~~:2013
 634:3~~~:2103.45876
 634:3~~~:476.852103
@@ -248,98 +248,98 @@ function createWaterLines(container,opts){
 1593:7GB~abqrLM:65cbijkd.89gha34.HIBunmfe7012.tsl.ryFM.zABCJKLEDwxqpov
 1594:7wu~:3ab4.qjipohgf870129.rkd65c.elmtuvCJIHG.nuBAzs.KDELMFyx
 1726:8b9~hizAQY:h910.432a98gowEMU.rskcdl.ABt.JIHzyqij.RSKCume65.-_TLDvnf7.QPOG.ZYXWVNFxp
-1757:8XFzmuABCD:108g.65432aiqyzH.nmlk.Asrjbcdef7.CBtuvDLT_-Z.xFNMUVW.POGFEwoph9.IJKS.RQY
-1760:8nCR2a9hyz:01234567femuCKSRJ.g89abcdltBCDv.owEFxyq.rzHG.YQIAskjihp.OWXP.NVUM.Z-_TL
-1760:8Kxm5dklyG:nf7654.uvDLTSRQ.CBtskjiqyxwog801.AIJ.NME.UVWOGFxph9a23bcdlme.YXPHzr._-Z
-1764:8hPv19bjwx:67femu.9ai.ld54.CBtskj.UMEwog80123bc.AIJK.zrqpxyGOPQRS-_TLDvn.WVNF.ZYXPH
-1765:8yc-12aiOP:19hpqij.dcb32a.f765.vnme.KLDCutl.EMUV.4cksABJIQYZ-_.NFxwog80.GOWXPHzr.TSR
-1768:87R59awxJK:08g.cklm.Dvnfed.qia.bjrzyGFx.NVUMEwoph9123456.BCKL.HIAstu.JRZ.-_TSRQYXPOW
+1757:8XF!muABCD:108g.65432aiqyzH.nmlk.Asrjbcdef7.CBtuvDLT_-Z.xFNMUVW.POGFEwoph9.IJKS.RQY
+1760:8nC!2a9hyzJK:01234567femuCKSRJ.g89abcdltBCDv.owEFxyq.rzHG.YQIAskjihp.OWXP.NVUM.Z-_TL
+1760:8Kx!5dklyG:nf7654.uvDLTSRQ.CBtskjiqyxwog801.AIJ.NME.UVWOGFxph9a23bcdlme.YXPHzr._-Z
+1764:8hP!19bjwx:67femu.9ai.ld54.CBtskj.UMEwog80123bc.AIJK.zrqpxyGOPQRS-_TLDvn.WVNF.ZYXPH
+1765:8yc!12aiOP:19hpqij.dcb32a.f765.vnme.KLDCutl.EMUV.4cksABJIQYZ-_.NFxwog80.GOWXPHzr.TSR
+1768:87R!9awxJK:08g.cklm.Dvnfed.qia.bjrzyGFx.NVUMEwoph9123456.BCKL.HIAstu.JRZ.-_TSRQYXPOW
 1768:8Pd~zAQRRS:089hpq.ld543b.ia21.yzrjkcdemuCKJRZ.Fxwog.BtsAIQYXWVN.S-_TLDvnf76.OGH.UME
 1769:8ep~CDGOKS:19a2.45dlmnvDLKCu.67f.g80.hpxwEMUVW.ijrzH.QIA.opqyGFNOPXYZ.T_-SRJBtskcb3
-1771:8haMqyAINV:765dlt.pqrjba9108gowxFEMN.nvDC.umef.yzHPXYZ.SKJBAskc432ai.RQI.LT_-.UVWOG
-1772:8iQkxFRZVW:234567femu.hg8019abcks.jrzABtld.owxpqy.UVNMEFGHPQR.CKJIQYXWO.S-Z._TLDvn
-1774:8-to5dopIJ:89h.b345.6em.012aiqyGONMEwog.stuCDvnf7.BtldckjrzAIQRZY.Fxp.JKS.UVWXPH._TL
-1776:8ApcgoQYS-:0123bjrst.4567fe.g89aiqpowEF.zyxph.BJKLDCuvnmlkcd.NMUVWXPQRST_.OGHI.YZ-
+1771:8ha!qyAINV:765dlt.pqrjba9108gowxFEMN.nvDC.umef.yzHPXYZ.SKJBAskc432ai.RQI.LT_-.UVWOG
+1772:8iQ!xFRZVW:234567femu.hg8019abcks.jrzABtld.owxpqy.UVNMEFGHPQR.CKJIQYXWO.S-Z._TLDvn
+1774:8-t!5dopIJ:89h.b345.6em.012aiqyGONMEwog.stuCDvnf7.BtldckjrzAIQRZY.Fxp.JKS.UVWXPH._TL
+1776:8Ap!goQYS-4cbc:0123bjrst.4567fe.g89aiqpowEF.zyxph.BJKLDCuvnmlkcd.NMUVWXPQRST_.OGHI.YZ-
 1776:8md~56abgh:012aijb345dlksrzHPXYZRS.67fnvD.cde.AIQ.NFGyq.KJBtuC.OWVUMEwxph98go.LT_-
-1778:84dliquv-_:f76edc.aih980123b.gopq.stumnvDLT_.yxw.ABJR.EMU.WVNFGHzrjkld5.CKS-ZYX.OPQI
+1778:84d!iquv-_:f76edc.aih980123b.gopq.stumnvDLT_.yxw.ABJR.EMU.WVNFGHzrjkld5.CKS-ZYX.OPQI
 1778:8hu~yzyGAI:567fnvut.DCumlksABJI.iqpog8019a234cde.Ewxy.FGHzrjb.PQRSTLK._-ZYXWONMUV
 1779:8Ej~klzAOP:f765.bjrzHPQRJB.hg8019a234cde.ltu.vnm.xwopqyGFNO.IAskji.LDCKST_-ZYXWVUM
-1781:8mbshpLTOW:98012.ldef7654.cbaihgowxyzAsk.pqrjb3.EFG.JBtuvn.DLKC.NOPH.WVUM.XYZ-_TSRQI
-1781:8_yv89mnRS:108g.34cd.567femu.2ab.jih9.kltBJKC.rsAIH.UMEwopxyz.YQRZ-STLDvn.XPOWVNFGyq
-1783:8quoabmnPQ:1089a2.43bcd567.muCKJBAsr.nfe.vutlkjihgop.zHI.DLTS.UMEw.POGyx._-ZRQYXWVNF
+1781:8mb!hpLTOW:98012.ldef7654.cbaihgowxyzAsk.pqrjb3.EFG.JBtuvn.DLKC.NOPH.WVUM.XYZ-_TSRQI
+1781:8_y!89mnRS:108g.34cd.567femu.2ab.jih9.kltBJKC.rsAIH.UMEwopxyz.YQRZ-STLDvn.XPOWVNFGyq
+1783:8qu!abmnPQ:1089a2.43bcd567.muCKJBAsr.nfe.vutlkjihgop.zHI.DLTS.UMEw.POGyx._-ZRQYXWVNF
 1785:8Qx~ghmuuv:543.dcb.og8012a9hiqyxwEMNOP.kltsrj.pxF.BJIA.GHz.UVWXYZRSKCu.-_TLDvnme67f
-1786:8ib834sAtu:zrstlkjb32108g.LDvnf76.owE.xph9abc45d.qyGF.ABJR.OPHIQYX.emuCKST_-Z.UMNVW
-1786:8Kmj89ksOW:234.8019a.MEwopqyzABCumef765dckjb.ghi.rstlmnvDL.GHPXWVU.JIQY.ONFx.ST_-ZR
-1787:8cPDabzALT:g801.iqy.kjb34567f.nvutlmed.Ewo.IAs.RJB.UMNVWXPHzr.2a9hpxFGOPQYZ-_TSKCDL
+1786:8ib!34sAtu:zrstlkjb32108g.LDvnf76.owE.xph9abc45d.qyGF.ABJR.OPHIQYX.emuCKST_-Z.UMNVW
+1786:8Km!89ksOWbc:234.8019a.MEwopqyzABCumef765dckjb.ghi.rstlmnvDL.GHPXWVU.JIQY.ONFx.ST_-ZR
+1787:8cP!abzALTuC:g801.iqy.kjb34567f.nvutlmed.Ewo.IAs.RJB.UMNVWXPHzr.2a9hpxFGOPQYZ-_TSKCDL
 1788:8Ph~2ajkJR:ghiabcksABJKS.jrqyzHI.ld54321089hpowx.tume.CDvnf76.OGFEMUVN.WXYQRZ-_TL
-1790:8wRjgoijBC:8gh910.dcksA.qia2.emu.opx.-_TLKCDvnf76543bjr.OGyz.PHIQRS.UME.FNVWXYZRJBtl
-1790:8BNYyzIJPQ:08gowEFNV.c43ba219.5de.yxphiqrjklm.zAstuvnf76.IHG.UMNOWXP.CDLT_-SKJRQYZ
+1790:8wR!goijBC:8gh910.dcksA.qia2.emu.opx.-_TLKCDvnf76543bjr.OGyz.PHIQRS.UME.FNVWXYZRJBtl
+1790:8BN!yzIJPQ:08gowEFNV.c43ba219.5de.yxphiqrjklm.zAstuvnf76.IHG.UMNOWXP.CDLT_-SKJRQYZ
 1790:8A9~67MNQY:56emuvDL.kjba980.gopxwEMUV.ldc43219h.nf7.zyG.PHIQRJBtsrqi.CKST_-ZYX.WONF
-1791:8HmS9aksQR:019.23baihp.67f.45dckjrzAstlmnvDLKSR.emuCBJIQP.Fxyq.T_-ZYXWVUMEwog8.NOG
-1791:8dKb678gOW:56emutlkc43bj.089hgowE.12aiqpxFGOPH.yzrs.BAIQRSKCDvnf7.JKL.T_-ZYXWVNMU
+1791:8Hm!9aksQR:019.23baihp.67f.45dckjrzAstlmnvDLKSR.emuCBJIQP.Fxyq.T_-ZYXWVUMEwog8.NOG
+1791:8dK!678gOW23:56emutlkc43bj.089hgowE.12aiqpxFGOPH.yzrs.BAIQRSKCDvnf7.JKL.T_-ZYXWVNMU
 1792:8dJ~vDABFG:2a9801.4cksA.ef765.hgowEMU.iqp.3bjrzyxFNVWO.IJKCDLTS-_.GHPQRJBtlmnvu.XYZ
 1793:8Pa~lmNOVW:108.2aijks.nf76543.CDvumedcba9hgo.zrqpxwEFNMUV.ltBAIHGy.OWX.ZYQRJKS-_TL
 1794:8jO~kltuNV:108.b345.e67fnmuC.gow.yqih9a2.pxFEMUV.WOGHzrskcdltBJ.-_TSKLDv.AIQRZYXPON
-1795:8QHhjkrsIJ:g8012ai.3456e.dcbjrqy.7fnvDLT_-S.tskl.muC.GHI.RZY.KJBAzHPXWONVUMEFxwoph9
-1796:8MH82a8gde:oghpqy.jiab.nmef7654321089.Cutlkcd.BAsrzHPON.EwxFGHI.vDLTS-_.KJRQYZ.XWVU
-1797:8CA-wEHIT_:456emutBAzHPOWXYZ-_.b32.dckl.ia9108g.hpow.jrqyG.sAIQRSTLKJ.Dvnf7.xFE.NMUV
-1798:8UN-9ahpow:0198.b345.dckjia2.nf76emltsrq.PHGyzABCDvu.FNV.IJKLT_.hgopxwEMNOWXYQRS-Z
-1798:81dH8gijkl:nf76edcbjr.089hpxFNMUVWXYZ.kst.Ewog.yqia2345dlmuvDCBAzHI.GOPQRJKL.-_TS
-1800:8pdQabklZ-:219h.ld567.b34cdefnmuvDLT_-SRZYQI.aiqy.kjr.CBJK.xFEwog80.tsAzHGONVUM.WXP
-1801:8EPm1934ab:108ghpow.b32.9aijkc4567.Dvnfed.qrs.GFxyzABtuml.XPHIJR.WVUMNOPQYZ.CKLTS-_
+1795:8QH!jkrsIJ:g8012ai.3456e.dcbjrqy.7fnvDLT_-S.tskl.muC.GHI.RZY.KJBAzHPXWONVUMEFxwoph9
+1796:8MH!2a8gde:oghpqy.jiab.nmef7654321089.Cutlkcd.BAsrzHPON.EwxFGHI.vDLTS-_.KJRQYZ.XWVU
+1797:8CA!wEHIT_:456emutBAzHPOWXYZ-_.b32.dckl.ia9108g.hpow.jrqyG.sAIQRSTLKJ.Dvnf7.xFE.NMUV
+1798:8UN!9ahpowST:0198.b345.dckjia2.nf76emltsrq.PHGyzABCDvu.FNV.IJKLT_.hgopxwEMNOWXYQRS-Z
+1798:81d!8gijkl:nf76edcbjr.089hpxFNMUVWXYZ.kst.Ewog.yqia2345dlmuvDCBAzHI.GOPQRJKL.-_TS
+1800:8pd!abklZ-:219h.ld567.b34cdefnmuvDLT_-SRZYQI.aiqy.kjr.CBJK.xFEwog80.tsAzHGONVUM.WXP
+1801:8EP!1934abmn:108ghpow.b32.9aijkc4567.Dvnfed.qrs.GFxyzABtuml.XPHIJR.WVUMNOPQYZ.CKLTS-_
 1801:8Kp~5dzHWX:dc4567femn.g80.ijba.kltsrqpo.uvDCBJ.FGHPXYZ.SRQIAzyxph9123.LT_-.NOWVUMEw
-1802:8dJD2aKSLT:2108ghpowEMUVWXPQIJKCDL.3bc456em.9aij.7fnvu.kltsrqyxFNO.GHzABJRST_.YZ-
+1802:8dJ!2aKSLTuC:2108ghpowEMUVWXPQIJKCDL.3bc456em.9aij.7fnvu.kltsrqyxFNO.GHzABJRST_.YZ-
 1802:8MH~abhiuv:432108.7fe65dcbjksABJKS.PHzrqia9hg.tuml.CDvn.Ewop.UVWONFxyGHI.RQYX.LT_-Z
-1802:8jB8GHJROP:ld543ba2108g.Dvnf76.rskc.emutBJIHP.xyz.GFEwopqih9.S-_TLKCBA.VUMNOWXYQRZ
+1802:8jB!GHJROP:ld543ba2108g.Dvnf76.rskc.emutBJIHP.xyz.GFEwopqih9.S-_TLKCBA.VUMNOWXYQRZ
 1805:8MH~hpmunv:5432108gopxyGHIAsrqih.ba9.cde67fnmlkj.JBtuvDC.wEFN.QRS.KLT_-ZYX.UVWOPHz
-1805:8oqk2acdFG:21089a.3bjrqp.ghiqyGHIQP.med.Dvnf7654c.VUMEwxFNOWXYZRS-_TLKCutlks.JBAz
-1805:8marghowVW:dcksAIJR.og8019ab.qphia2345.Btl.uCKL.Dvnfe67.ST_-ZYQPXWONFEwxyGHzrj.VUM
-1805:8RNpcduvAI:d543bcklts.f76emnvDLKJ.21089aij.gowE.uCBAzrq.FNV.PXWONMU.ST_-ZYQIHGyxph
-1805:8Cyt23hiFN:2ai.edcksAB.8goph910.Gyqrjb34567fnmutl.xyz.FEw.JRS.KLDv.PXWVUMNO.T_-ZYQIH
-1806:8Ihe3bqrKS:VUMEwoph9a234567fed.801.stlkcbjrz.Dvnm.uCBA.GHPONFxyqihg.QRJK.WXYZ._-STL
-1806:8_OL9hxyzA:pog8019a234567fnvuCKLD.medcbjr.WOGHzyqih.BAstlk.EFxw.TS-ZRJI.QYXPONMUV
-1806:8BH1jkmuRZ:543.9abcdlmnfe67.VUMEwophg8012.Dvut.Fxyqrji.PHzAsk.GHI.QYZ.LT_-SRJKC.XWON
-1808:8mPFhpAINO:765.bjiqpxw.kc43.og8012a9h.AstldefnvuCB.Gyzr.DLKJIHPX.RZYQPOWVUMEFN.ST_-
+1805:8oq!2acdFG:21089a.3bjrqp.ghiqyGHIQP.med.Dvnf7654c.VUMEwxFNOWXYZRS-_TLKCutlks.JBAz
+1805:8ma!ghowVW:dcksAIJR.og8019ab.qphia2345.Btl.uCKL.Dvnfe67.ST_-ZYQPXWONFEwxyGHzrj.VUM
+1805:8RN!cduvAI:d543bcklts.f76emnvDLKJ.21089aij.gowE.uCBAzrq.FNV.PXWONMU.ST_-ZYQIHGyxph
+1805:8Cy!23hiFNst:2ai.edcksAB.8goph910.Gyqrjb34567fnmutl.xyz.FEw.JRS.KLDv.PXWVUMNO.T_-ZYQIH
+1806:8Ih!3bqrKS5d:VUMEwoph9a234567fed.801.stlkcbjrz.Dvnm.uCBA.GHPONFxyqihg.QRJK.WXYZ._-STL
+1806:8_O!9hxyzACD:pog8019a234567fnvuCKLD.medcbjr.WOGHzyqih.BAstlk.EFxw.TS-ZRJI.QYXPONMUV
+1806:8BH!jkmuRZ:543.9abcdlmnfe67.VUMEwophg8012.Dvut.Fxyqrji.PHzAsk.GHI.QYZ.LT_-SRJKC.XWON
+1808:8mP!hpAINOwE:765.bjiqpxw.kc43.og8012a9h.AstldefnvuCB.Gyzr.DLKJIHPX.RZYQPOWVUMEFN.ST_-
 1811:8Aa~6eklKS:skc432ai.ld567.019abjrq.zHGyxwophg8.vDCBtumefn.PQIJRSTLK._-ZYXWONVUMEF
-1811:89KShiEFYZ:108gh.c45.76efnvD.dlkjia23b.mutB.srqyGFxpo.HIAz.NMEw.UVWOPXYQRSKC.Z-_TLKJ
+1811:89K!hiEFYZ:108gh.c45.76efnvD.dlkjia23b.mutB.srqyGFxpo.HIAz.NMEw.UVWOPXYQRSKC.Z-_TLKJ
 1812:8Xt~4cuvBJ:32abc.xwogh9801.d54.ijkstume67f.pqr.nvDCKLT_.HGyz.ltBAIJRQPOWVUMNFE.YZ-S
 1812:8iu~bcNOST:lde67fn.0123ba98gh.skc45._TLDvutBAzHPO.Gyqrj.WXYQIJKCum.xFNVUMEwop.S-ZR
 1813:8LO~tBCKPQ:4cb32aiq.f76emnvDCB.kld5.utsA.MUVWOGyzrj.KJIHPONFEwxpogh9108.QYX.ZRST_-
-1813:8zObmuyGBC:mnf7654ckji.edl.wog.yqrs.vDCutBAIHGOWVUMEFxph98012ab3.NOPX.SRJK.QYZ-_TL
-1813:8XJzmursCK:2a9.f76e.lmnvDCutskcd.Ewog801.qyGH.543bjihpxFNMUVWOPQRJBAzr.STLKJI._-ZY
+1813:8zO!muyGBC23:mnf7654ckji.edl.wog.yqrs.vDCutBAIHGOWVUMEFxph98012ab3.NOPX.SRJK.QYZ-_TL
+1813:8XJ!mursCKjr:2a9.f76e.lmnvDCutskcd.Ewog801.qyGH.543bjihpxFNMUVWOPQRJBAzr.STLKJI._-ZY
 1814:8Oa~8glmst:765432aijksAIJRZ.BCDvnfedcba9801.phgo.mutl.GFNVUMEwxyqr.PHz.QYXW.S-_TLK
-1814:8UilcdckPQ:aiqpowxF.23bc4567femld.0198ghijrsk.nvDL.EMNVWOGyz.JKCu.tBAIHPXYZRQ.-_TS
-1815:8Eh-cdlmvD:emuvnf765dl.jkc43ba2.xwoph9108.srqihg.AzyGFNO.tBCD.IHPQRJKLTS-_.WVUM.XYZ
+1814:8Ui!cdckPQ:aiqpowxF.23bc4567femld.0198ghijrsk.nvDL.EMNVWOGyz.JKCu.tBAIHPXYZRQ.-_TS
+1815:8Eh!cdlmvD:emuvnf765dl.jkc43ba2.xwoph9108.srqihg.AzyGFNO.tBCD.IHPQRJKLTS-_.WVUM.XYZ
 1815:85P~aifnKL:234cde67f.hgop.Cuvnmlksrqijba9108.tBAIHPXWVU.DLT_-SKJRZY.NMEwxyz.QPOGF
 1815:87P~6eBJGH:432abji.1089hgo.cd56.tuvnmef.lksrzyqpxwE.SKJIHPXY.GFNMUVWOPQRZ-._TLDCBA
-1815:8Itk45S-UV:ih98012ab34ckj.5de6.gopxyqrstumnf7.zABtl.wEMU.LTSKCDv.OGHPQRJ._-ZYXWVNF
-1818:8WcwgoFGT_:dcbaij.98ghpqy.emlkc43210.utB.zHG.JRSTLKCDvnf765.rsAIQPONVUMEFxwo._-ZYX
-1818:8BdU8g9hnv:cdemnf76.gophia98012345dlksAzHPONVUM.xFEw.LKCDvut.Gyqrjb.JIQYXW.-_TSRZ
-1819:84AthiqyzH:b32ai.pqrjkcd567femnvutl.ogh9801.sAIQYXP.zAB.LDC.NFGH.OWVUMEwxy.Z-_TSKJR
+1815:8It!45S-UV:ih98012ab34ckj.5de6.gopxyqrstumnf7.zABtl.wEMU.LTSKCDv.OGHPQRJ._-ZYXWVNF
+1818:8Wc!goFGT_:dcbaij.98ghpqy.emlkc43210.utB.zHG.JRSTLKCDvnf765.rsAIQPONVUMEFxwo._-ZYX
+1818:8Bd!8g9hnv:cdemnf76.gophia98012345dlksAzHPONVUM.xFEw.LKCDvut.Gyqrjb.JIQYXW.-_TSRZ
+1819:84A!hiqyzH:b32ai.pqrjkcd567femnvutl.ogh9801.sAIQYXP.zAB.LDC.NFGH.OWVUMEwxy.Z-_TSKJR
 1820:8Aq~0845rs:0198.a234.iqy.jbc.nf765de.hgowxFEMUVWXYZ.NOGHzrqp.CBtsklmuvDLKSRJIQP.-_T
-1821:8hsojkIQVW:34567.089a21.xpqijbcd.nfe.uvD.mlksAzyGFNVUMEwog.STLKCBtsr.XWOPHIJRQYZ-_
-1821:8uk5KSMUZ-:23bcks.8019aijkld54.nme67f.tBAzrqphgo.wxyG.CDv.HIQ.UVWXPONMEF.-SRZY._TLKJ
+1821:8hs!jkIQVW:34567.089a21.xpqijbcd.nfe.uvD.mlksAzyGFNVUMEwog.STLKCBtsr.XWOPHIJRQYZ-_
+1821:8uk!KSMUZ-:23bcks.8019aijkld54.nme67f.tBAzrqphgo.wxyG.CDv.HIQ.UVWXPONMEF.-SRZY._TLKJ
 1822:8FI~5demBJ:jb3456ef7.gowEMN.skcd.uvnm.GOPQIA.08912aihpxyqrzHIJRZYXWVU.T_-SKLDCBtl
-1822:8wFyhisttB:1089.dcbjia23456.ghpo.7femlksr.nvut.IHzA.VUMEFG.RQP.DCBJKS-ZYXWONFxyq._TL
+1822:8wF!histtB:1089.dcbjia23456.ghpo.7femlksr.nvut.IHzA.VUMEFG.RQP.DCBJKS-ZYXWONFxyq._TL
 1823:85b~airztu:ih9abc4.f76edlmnvDLKJIQPONMUV.yqrjb32108gowE.uCBtsk.AzHGFxp.-ZRST_.WXY
 1823:8tp~5dNVYZ:210.cb34567fedlksr.a98g.xphij.mnvu.ZRQIHzyqpowEMUVW.CDLKJBA.NFGOPXY.-_TS
 1824:8us~5d6eGO:b32aijksAzH.8gow.qyG.rst.xph910.BCKLDvnmldef7654c.PONFEMUVWXYQIJRZ.T_-S
-1824:8YsMbjCK-_:hg8019.7fe65432aijksAzyGFNVUME.bcdltsrqpxwo.muCBJKS-Z.IQR.HPXWO._TLDvn
-1825:84P3hiyGNO:67fe.5dcklmnvD.phg8019a23b.owxyqij.tsrz.uCBAIJRS.OPQ.TLK.UVNMEFGHPXW._-ZY
+1824:8Ys!bjCK-_MN:hg8019.7fe65432aijksAzyGFNVUME.bcdltsrqpxwo.muCBJKS-Z.IQR.HPXWO._TLDvn
+1825:84P!hiyGNO:67fe.5dcklmnvD.phg8019a23b.owxyqij.tsrz.uCBAIJRS.OPQ.TLK.UVNMEFGHPXW._-ZY
 1827:8cx~2anvtu:432108go.bjks.d56emnf7.ltB.KCuvDLTS-_.qrzAIJRQPHGyxw.ia9hpxFEMUVWON.ZYX
-1828:8pi12345MU:b34c.7fed56.tlmnvu.ksrjih._-ZRJBAIHzyqia210.GOP.CKS.TLD.UVNMEFxwog89.WXYQ
+1828:8pi!2345MU:b34c.7fed56.tlmnvu.ksrjih._-ZRJBAIHzyqia210.GOP.CKS.TLD.UVNMEFxwog89.WXYQ
 1829:8eC~mnxyNO:abjk.og8019hp.mltsrqi.RSKCuvnf765dc432.NVUMEwxF.HGOWXPQIJ.YZ-_TLDCBAzy
 1829:8CG~pxOWXY:og8012.7fnmuv.ld56e.xwEMNOGyqph9ab34ck.BtsAIJR.DLKS.FGHzrji.T_-ZYQPXWVU
-1830:8yF3aijrPQ:f7654.jkcdemnvDLT_-SK.srz.ltuC.GFEMU.QRJBAIHPOWVNFxwopqihg8019ab32.ZYX
+1830:8yF!aijrPQ:f7654.jkcdemnvDLT_-SK.srz.ltuC.GFEMU.QRJBAIHPOWVNFxwopqihg8019ab32.ZYX
 1830:8jG~9aemwx:76543ba2.9801.tlkc.xpqihgo.muCB.yGO.wEFGHzAsr.IJKLDvnfed.NMUVWXPQYZRST_-
-1831:8gu201pqJR:1980.skltuv.JKLDCumnf76ed54cb32a.qih.GyxF.BAI.powEMUVNOW.YXPHzrj.QRZ-_TS
+1831:8gu!01pqJR:1980.skltuv.JKLDCumnf76ed54cb32a.qih.GyxF.BAI.powEMUVNOW.YXPHzrj.QRZ-_TS
 1833:8Ih~pqxyKS:a21089hpowxFEMUVNOWXYZ.5dck.e67fn.ghiqyG.lmuvDCBtsrjb34.AzHPQRJKL.-_TS
-1835:8QNv12rsxF:2ab34c.67fn.g8019hi.ed5.tsA.VNFEwopxyqrjklmuvD.GHz.YZRS-_TLKCBJI.UMNOWXP
-1835:8RxldeLTOP:432a.bcd567.ogh9108.wxy.YZ-_TSKLDCuvnmef.jiqpxFEMNOGHPQIJBAzrstlk.XWVU
+1835:8QN!12rsxF:2ab34c.67fn.g8019hi.ed5.tsA.VNFEwopxyqrjklmuvD.GHz.YZRS-_TLKCBJI.UMNOWXP
+1835:8Rx!deLTOP:432a.bcd567.ogh9108.wxy.YZ-_TSKLDCuvnmef.jiqpxFEMNOGHPQIJBAzrstlk.XWVU
 1836:8sJ~45jkpq:2a9108ghpowx.43bji.kcd567femlt.rqyzA.BJR._TLDCuvn.EMUVNOPQYXW.FGH.Z-SKJI
-1836:8bdNwxJRST:ld567f.801.UMEwogh9a234cdemnv.ijksrzHGF.yqpx.AIJBtuCDLKSRZYQPXWVNO.-_T
-1838:84Om12KSVW:23b.hpq.wog8019aijrstlkcd567femn.GOWXYZ.NOPQIHzABCDvu.JKLT_-SR.VUMEFxy
-1840:8lPvfnopsA:3210.ba98gowE.f76ed54ck.tsrjihpqyzAIJBCumnvD.xFGHPXWVNMU.OPQYZR._TLKS-
+1836:8bd!wxJRSTFNMN:ld567f.801.UMEwogh9a234cdemnv.ijksrzHGF.yqpx.AIJBtuCDLKSRZYQPXWVNO.-_T
+1838:84O!12KSVW:23b.hpq.wog8019aijrstlkcd567femn.GOWXYZ.NOPQIHzABCDvu.JKLT_-SR.VUMEFxy
+1840:8lP!fnopsA:3210.ba98gowE.f76ed54ck.tsrjihpqyzAIJBCumnvD.xFGHPXWVNMU.OPQYZR._TLKS-
 1846:8sO~emFGPQ:a21089.3bjkc45de67f.woghiqr.BAzyGOW.DvnmltuCKLTSRJIH.QYXPONVUMEFxp.Z-_
 1861:8Zy~89hiuC:9108ghpowEFNMUV.d54cb32aij.f76emn.GyqrsAB.xyz.LKCDvutlk.OWXYQPHIJRST_-
 1863:8ta~3bIQRZ:8012aijrs.345.9ab.yqphgowxFE.BCDvumnf76edckl.LKJIAz.NMUV.T_-SRQPHGOWXYZ`.trim().split("\n").map(line=>{
@@ -353,16 +353,13 @@ function createWaterLines(container,opts){
     pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),
     c=document.createElement("canvas"),g=c.getContext("2d"),ev=new AbortController(),
     reduce=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-    colors=["#047dab","#bf274e","#428030","#df7c15","#8250a6","#008579","#c85288","#c79921","#374a91","#a54321"],
-    W=540,H=744,X=18,Y=144,span=504,
-    names=["seed","crate","dry","wet","grown","well","straight","bend","pool","bridge","rock","wall","lamp","off","splash","flower","bud","pink","crop"+stage,"undo","reset","hint","drop","star","paper","ribbon","land"+stage],
-    art={},back=document.createElement("canvas"),used=new Set();
-  c.style.cssText="display:block;width:100%;margin:auto;max-width:min(540px,72svh);aspect-ratio:540/744;touch-action:none;user-select:none;background:#3f2716;border-radius:20px;cursor:pointer";
+    W=540,H=744,X=18,Y=144,span=504,used=new Set();
+  c.style.cssText="display:block;width:100%;margin:auto;max-width:min(540px,72svh);aspect-ratio:540/744;touch-action:none;user-select:none;background:#070b16;border-radius:20px;cursor:pointer";
   c.tabIndex=0;c.setAttribute("aria-label",S[7]);container.appendChild(c);
-  let n,size,rock,bridge,lamp,marked,walls,pairs,solution,paths,ends,known,tried,history,
+  let n,size,rock,bridge,walls,pairs,solution,paths,ends,known,tried,history,
     turn=0,time=0,wrong=0,hints=0,clean=0,score=0,boardClean=true,drag=null,
     notice="",until=0,splash=[],bad=null,guide=null,win=null,done=false,stars=0,
-    paused=false,dead=false,raf,prev,audio,loaded=0,error="",ratio=1,transform=-1,
+    paused=false,dead=false,raf,prev,audio,error="",ratio=1,transform=-1,
     review=null,arrival=[],cached=false;
   const col=i=>i%n,row=i=>Math.floor(i/n),cx=i=>X+(col(i)+.5)*size,cy=i=>Y+(row(i)+.5)*size,
     adjacent=(a,b)=>Math.abs(col(a)-col(b))+Math.abs(row(a)-row(b))===1,
@@ -402,10 +399,10 @@ function createWaterLines(container,opts){
       if(transform&2)x=n-1-x;if(transform&4)y=n-1-y;
       return y*n+x;
     };
-    rock=cell(b.meta[1]);bridge=cell(b.meta[2]);lamp=cell(b.meta[3]);walls=new Set();
+    rock=cell(b.meta[1]);bridge=cell(b.meta[2]);walls=new Set();
     for(let i=4;i<b.meta.length;i+=2)walls.add(edge(cell(b.meta[i]),cell(b.meta[i+1])));
     solution=b.raw.split(".").map(s=>Array.from(s,cell));
-    marked=solution.findIndex(p=>p.includes(lamp));
+
     ends=[];paths=pairs.map(()=>[]);history=[];tried=new Set();known=new Set();
     for(let i=pairs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pairs[i],pairs[j]]=[pairs[j],pairs[i]]}
     solution.forEach((p,i)=>{
@@ -416,16 +413,15 @@ function createWaterLines(container,opts){
     message(S[b.mode?7+b.mode:7],turn===0?6:2);
   }
   function stats(){
-    const complete=paths.filter(connected).length,water=new Set(),lanes=new Set();
+    const complete=paths.filter(connected).length,visited=new Set(),lanes=new Set();
     paths.forEach((p,i)=>{
       p.forEach((v,j)=>{
         if(v===bridge){if(j&&j<p.length-1)lanes.add(Math.abs(v-p[j-1]))}
-        else if(!ends[v]||connected(p,i))water.add(v);
+        else if(!ends[v]||connected(p,i))visited.add(v);
       });
     });
-    const total=n*n-(rock>=0?1:0)+(bridge>=0?1:0),filled=water.size+lanes.size;
-    return {complete,water,filled,total,solved:complete===pairs.length&&filled===total&&
-      (lamp<0||paths[marked].includes(lamp))};
+    const total=n*n-(rock>=0?1:0)+(bridge>=0?1:0),filled=visited.size+lanes.size;
+    return {complete,visited,filled,total,solved:complete===pairs.length&&filled===total};
   }
   function check(){
     const s=stats();
@@ -468,7 +464,7 @@ function createWaterLines(container,opts){
     if(!adjacent(a,v)||walls.has(edge(a,v)))return false;
     if(v===p.at(-2)){p.pop();return true}
     if(p.includes(v)||a===bridge&&v-a!==a-p.at(-2))return false;
-    if(v===lamp&&i!==marked){message(S[22]);return false}
+
     const end=ends[v];
     if(end&&end.i!==i){
       bad={path:p.concat(v),t:time};paths=history.pop();drag=null;message(S[13],.85);
@@ -499,195 +495,179 @@ function createWaterLines(container,opts){
     if(p.length===1)paths=history.pop();
     drag=null;
   }
-  function pic(key,x,y,w,h=w,ctx=g){
-    if(art[key]?.naturalWidth)ctx.drawImage(art[key],x-w/2,y-h/2,w,h);
+  const cyan="#44e7ff",white="#f5f9ff",muted="#a1b2ce",coral="#ff726e",
+    palette=[cyan,"#b491ff","#ff6cc9","#b4f454","#ffbd54","#548cff",coral,"#66ffdb","#f09aff","#a1bfff"];
+  function ramp(gradient,...colors){
+    colors.forEach((a,i)=>gradient.addColorStop(i/(colors.length-1),a));return gradient;
   }
-  function label(s,x,y,max,width,color="#40220f",he=false,wrap=false){
-    s=String(s);const rtl=/[א-ת]/.test(s),font=(he&&rtl?opts.hebFont:opts.uiFont)||"Arial, sans-serif";
+  function vertical(y,h,...colors){return ramp(g.createLinearGradient(0,y,0,y+h),...colors)}
+  function backdrop(){
+    g.setTransform(c.width/W,0,0,c.height/H,0,0);
+    g.fillStyle=vertical(0,H,"#101932","#0a1022","#050811");g.fillRect(0,0,W,H);
+    g.lineJoin=g.lineCap="round";
+  }
+  function shape(fill,border,width=1){
+    if(fill){g.fillStyle=fill;g.fill()}
+    if(border){g.strokeStyle=border;g.lineWidth=width;g.stroke()}
+  }
+  function box(x,y,w,h,r,fill,border,width){
+    g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,r);shape(fill,border,width);
+  }
+  function disc(x,y,r,fill,border,width){
+    g.beginPath();g.arc(x,y,r,0,2*Math.PI);shape(fill,border,width);
+  }
+  function label(value,x,y,max,w,color=white,he=false,wrap=false){
+    const s=String(value),rtl=/[א-ת]/.test(s),family=(he&&rtl?opts.hebFont:opts.uiFont)||"Arial, sans-serif";
     g.direction=rtl?"rtl":"ltr";g.textAlign="center";g.textBaseline="alphabetic";
-    g.font="bold "+max+"px "+font;
-    const fit=a=>max*Math.min(1,width/Math.max(1,g.measureText(a).width));
-    let lines=[s],size=fit(s);
-    if(wrap&&size<max*.8)for(let j=1;j<s.length-1;j++)if(s[j]===" "){
-      const a=[s.slice(0,j),s.slice(j+1)],v=Math.min(max*.73,...a.map(fit));
-      if(v>size){size=v;lines=a}
+    const font=px=>"600 "+px+"px "+family;
+    g.font=font(max);
+    const fit=t=>max*Math.min(1,w/Math.max(1,g.measureText(t).width));
+    let lines=[s],z=fit(s);
+    if(wrap&&z<max*.8)for(let j=1;j<s.length-1;j++)if(s[j]===" "){
+      const a=[s.slice(0,j),s.slice(j+1)],u=Math.min(max*.72,...a.map(fit));
+      if(u>z){z=u;lines=a}
     }
-    g.font="bold "+size+"px "+font;g.fillStyle=color;
-    lines.forEach((a,j)=>{
+    g.fillStyle=color;g.font=font(z);
+    lines.forEach((a,i)=>{
       const m=g.measureText(a);
-      g.fillText(a,x,y+(j-(lines.length-1)/2)*size*1.18+
-        (m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)*.5,width);
+      g.fillText(a,x,y+(i-(lines.length-1)/2)*z*1.16+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,w);
     });
   }
-  function background(){
-    back.width=c.width;back.height=c.height;
-    const b=back.getContext("2d");b.setTransform(ratio,0,0,ratio,0,0);
-    pic("land"+stage,270,372,W,H,b);
-    b.fillStyle="#a3774d";b.fillRect(X-4,Y-4,span+8,span+8);
-    pic("crate",270,407,540,557,b);b.fillStyle="#a3774d";b.fillRect(X,Y,span,span);
-    for(let i=0;i<n*n;i++){
-      b.save();b.translate(cx(i),cy(i));b.rotate((i*13+row(i))%4*Math.PI/2);
-      b.globalAlpha=.38;pic("dry",0,0,size*.985,size*.985,b);b.globalAlpha=1;b.strokeStyle="#70432577";b.strokeRect(-size/2,-size/2,size,size);b.restore();
+  function icon(kind,x,y,tint=muted){
+    g.save();g.translate(x,y);g.beginPath();
+    if(kind===0){
+      g.moveTo(-5,-11);g.lineTo(-14,-3);g.lineTo(-5,5);g.moveTo(-13,-3);g.lineTo(5,-3);
+      g.bezierCurveTo(17,-3,17,13,5,13);g.lineTo(-3,13);
+    }else if(kind===1){
+      g.arc(0,0,12,-2.4,2.85);g.moveTo(-10,-14);g.lineTo(-10,-6);g.lineTo(-2,-6);
+    }else{
+      g.arc(0,-4,10,2.1,Math.PI*2+.99);g.lineTo(4,8);g.lineTo(-4,8);g.lineTo(-5,5);g.moveTo(-3,13);g.lineTo(3,13);
     }
-    cached=true;
+    shape(null,tint,2.45);g.restore();
   }
-  function line(p,color,width,dashed=false){
-    if(p.length<2)return;
-    g.beginPath();g.moveTo(cx(p[0]),cy(p[0]));
-    for(let j=1;j<p.length-1;j++){
-      const v=p[j],w=p[j+1];
-      g.arcTo(cx(v),cy(v),cx(w),cy(w),size*.31);
+  function pulse(x,y,r,u,color){
+    if(u<0||u>=1)return;
+    g.save();g.globalAlpha*=1-u;disc(x,y,r*(.45+.85*u),null,color,2.5*(1-u)+.5);
+    for(let j=0;j<5;j++){
+      const a=j*1.256+.4,d=r*(.61+u);
+      disc(x+d*Math.cos(a),y+d*Math.sin(a),1.9*(1-u),white);
     }
-    g.lineTo(cx(p.at(-1)),cy(p.at(-1)));
-    g.strokeStyle=color;g.lineWidth=width;g.lineJoin="round";g.lineCap="round";
-    if(dashed){g.setLineDash([size*.065,size*.33]);g.lineDashOffset=reduce?0:-time*43}
-    g.stroke();if(dashed)g.setLineDash([]);
-  }
-  // One continuous rounded channel. All passes use the same centreline.
-  const patterns=[[.08,.34],[.23,.30],[.06,.16,.06,.34],[.32,.25],[.20,.16,.04,.25],[.03,.22],[.32,.19,.08,.2],[.13,.15],[.08,.13,.08,.13,.08,.32],[.4,.21]];
-  function water(p,i,w=1){
-    const color=known.has(i)?colors[i]:"#2687a8";
-    const stroke=(col,width)=>line(p,col,size*width*w);
-    g.save();
-    g.translate(0,1.8);stroke("#62402d",.505);g.translate(0,-1.8);
-    stroke("#e8c79e",.49);
-    g.setLineDash([1.45,size*.21]);stroke("#956b50",.485);g.setLineDash([]);
-    stroke("#422e29",.375);stroke(color,.34);
-    g.translate(0,-size*.024);stroke("#ffffff23",.235);
-    g.translate(-size*.037,-size*.047);stroke("#fff6cb50",.037);
-    g.translate(size*.037,size*.071);
-    g.setLineDash(patterns[i%10].map(x=>x*size));
-    g.lineDashOffset=reduce?0:-time*31;
-    stroke("#fffeefd9",.045);
     g.restore();
   }
-  // Keep crops in the outside corner, clear of either outgoing segment.
-  function garden(v,p,j,scale,key){
-    const dirs=[p[j-1]-v,p[j+1]-v];
-    const dx=dirs.includes(1)?-1:1,dy=dirs.includes(-n)?1:-1;
-    pic(key,cx(v)+size*.358*dx,cy(v)+size*.358*dy,size*.219*scale);
-  }
-  function channel(p,i){
-    if(!p.length)return;
-    const ok=connected(p,i);
-    water(p,i);
-    for(let j=1;j<p.length;j++){
-      const v=p[j];if(ends[v]||v===lamp||v===bridge)continue;
-      const scale=reduce?1:clamp((time-(arrival[v]??-1))*6,.1,1);
-      if(ok&&win===null)garden(v,p,j,scale,j%3===1?"crop"+stage:["pink","flower","bud"][i%3]);
-      else if(ok)continue;else if(j===p.length-1)pic("pool",cx(v),cy(v),size*.42);
-      else garden(v,p,j,scale,"bud");
+  function finishPanel(title,points,stars,action,y){
+    g.fillStyle="#050913ec";g.fillRect(0,0,W,H);
+    label(title,W/2,y-175,35,W-60);
+    label(points,W/2,y-112,31,W-50,cyan);
+    for(let i=0;i<3&&stars;i++){
+      const x=W/2+(i-1)*38;
+      g.beginPath();
+      for(let j=0;j<10;j++){
+        const a=j*Math.PI/5-Math.PI/2,r=j%2?6:13;
+        g.lineTo(x+r*Math.cos(a),y-65+r*Math.sin(a));
+      }
+      g.closePath();shape(i<stars?palette[4]:null,i<stars?palette[4]:"#54617a",1.6);
     }
+    box(W/2,y,248,54,27,"#162c41",cyan,1.6);label(action,W/2,y,23,212);
+  }
+  function tube(p,h,w=1){
+    if(p.length<2)return;
+    g.save();
+    const r=size*w*.15;
+    function stroke(tint,width,shift=0){
+      g.save();g.translate(-shift,-shift);g.beginPath();g.moveTo(cx(p[0]),cy(p[0]));
+      for(let j=1;j<p.length-1;j++){
+        const v=p[j],b=p[j+1];g.arcTo(cx(v),cy(v),cx(b),cy(b),size*.32);
+      }
+      g.lineTo(cx(p.at(-1)),cy(p.at(-1)));shape(null,tint,width*r);g.restore();
+    }
+    stroke("#020617",2.48,-1.8);
+    g.shadowColor=h+"88";g.shadowBlur=7;stroke(h,2);
+    g.shadowBlur=0;stroke("#070b2255",1.84);stroke(h,1.42,.09*r);
+    stroke("#ffffff55",.53,.24*r);stroke("#ffffff85",.14,.53*r);
+    if(!reduce){
+      const s=(time*.29)%1;
+      const light=g.createLinearGradient(X,Y,X+span,Y+span);
+      light.addColorStop(0,"#fff0");light.addColorStop(Math.max(0,s-.11),"#fff0");
+      light.addColorStop(s,"#ffffffae");light.addColorStop(Math.min(1,s+.11),"#fff0");light.addColorStop(1,"#fff0");
+      stroke(light,.66,.12*r);
+    }
+    g.restore();
   }
   function paint(){
     if(dead)return;
-    g.setTransform(ratio,0,0,ratio,0,0);
-    if(error||!paths){
-      g.fillStyle="#422616";g.fillRect(0,0,W,H);pic("land"+stage,270,372,W,H);
-      pic("paper",270,372,465,91);label(error||S[18]+" "+Math.floor(100*loaded/names.length)+"%",270,372,22,398,art.paper?.naturalWidth?"#432312":"white");return;
+    backdrop();
+    if(error||!paths){label(error,270,350,24,450);return}
+    const s=stats(),age=win===null?-1:time-win,all=s.complete===pairs.length;
+    label(S[2]+"  "+(turn+1)+"/3",85,41,22,148,muted);
+    label(s.complete+"/"+pairs.length+"   ·   "+Math.floor(s.filled*100/s.total)+"%",270,41,24,190,cyan);
+    label(S[21]+"  "+score,453,41,22,154);
+    if(drag)label(ends[paths[drag.i][0]].text,270,100,35,466,white,true,true);
+    else if(review&&until>time){
+      label(review[0],157,100,29,194,white,true,true);label("=",270,100,23,30,muted);label(review[1],383,100,29,193,white,true,true);
+    }else if(until>time||all){
+      g.globalAlpha=all?1:clamp((until-time)*2,0,1);
+      label(age>=0?S[14]:all?S[6]:notice,270,100,22,460,age>=0?cyan:all?palette[4]:muted);g.globalAlpha=1;
     }
-    if(!cached)background();
-    g.drawImage(back,0,0,W,H);
-    const s=stats(),all=s.complete===pairs.length,age=win===null?-1:time-win,
-      pulse=reduce?.5:.5+.5*Math.sin(time*4);
-    for(const x of [92,270,448])pic("paper",x,40,174,72);
-    [[S[0],s.complete+" / "+pairs.length],[S[2],(turn+1)+" / 3"],[S[1],Math.floor(s.filled*100/s.total)+"%"]].forEach(([a,b],i)=>{
-      label(a,92+i*178,26,16,137);label(b,92+i*178,51,24,132,"#23543e");
+    g.save();if(bad&&!reduce)g.translate(4*Math.sin(94*time)*Math.max(0,1-(time-bad.t)*4),0);
+    g.beginPath();
+    for(let j=0;j<=n;j++){
+      const d=size*j;g.moveTo(X+d,Y);g.lineTo(X+d,Y+span);g.moveTo(X,Y+d);g.lineTo(X+span,Y+d);
+    }
+    shape(null,"#273148",1);
+    if(rock>=0)box(cx(rock),cy(rock),size-1,size-1,0,"#030610");
+    if(all&&!s.solved)for(let v=0;v<n*n;v++)if(!s.visited.has(v)&&v!==rock&&(v!==bridge||paths.filter(p=>p.includes(v)).length<2)){
+      g.globalAlpha=reduce?.3:.23+.11*Math.sin(time*4);
+      box(cx(v),cy(v),size-4,size-4,7,palette[4]);g.globalAlpha=1;
+    }
+    paths.forEach((p,i)=>{
+      const h=known.has(i)?palette[i]:cyan;
+      for(const v of p)if(v!==bridge)box(cx(v),cy(v),size-1,size-1,1,h+"14");
+      tube(p,h);
     });
-    pic("paper",270,106,524,60);
-    if(drag){
-      const v=paths[drag.i][0];label(ends[v].text,270,106,33,446,undefined,true,true);
-    }else if(review&&until>time){
-      label(review[0],155,106,27,186,undefined,true,true);label("↔",270,106,23,35);
-      label(review[1],385,106,27,186,undefined,true,true);
-    }else{
-      const msg=age>=0?S[14]:until>time&&guide?S[12]:all?(bridge>=0&&s.filled===s.total-1&&paths.filter(p=>p.includes(bridge)).length<2?S[23]:S[6]):until>time&&notice?notice:S[7];
-      label(msg,270,106,20,457,undefined,false,true);
-    }
-    g.save();
-    if(bad&&!reduce)g.translate(Math.sin(time*92)*Math.max(0,1-(time-bad.t)*3)*5,0);
-    for(let v=0;v<n*n;v++){
-      if(v===rock){pic("rock",cx(v),cy(v),size*.96);continue}
-      if(s.water.has(v)||paths.some(p=>p.includes(v))){
-        g.fillStyle="#66442a";g.fillRect(cx(v)-size*.495,cy(v)-size*.495,size*.99,size*.99);
-        g.globalAlpha=.2;pic("wet",cx(v),cy(v),size*.98);g.globalAlpha=1;
-      }
-      else if(all){
-        g.globalAlpha=.32+pulse*.32;g.fillStyle="#ffcf48";g.fillRect(cx(v)-size*.45,cy(v)-size*.45,size*.9,size*.9);g.globalAlpha=1;
-        pic("drop",cx(v),cy(v),size*(.32+pulse*.12));
-      }
-    }
-    paths.forEach(channel);
     if(bridge>=0){
       const x=cx(bridge),y=cy(bridge);
-      pic("bridge",x,y,size);
-      for(const horizontal of [false,true]){
-        const i=paths.findIndex(p=>{const j=p.indexOf(bridge);return j>0&&(Math.abs(p[j-1]-bridge)===1)===horizontal});
-        if(i<0)continue;
-        const p=paths[i],j=p.indexOf(bridge),part=p.slice(j-1,j+2);
-        g.save();g.beginPath();g.rect(x-size*.5,y-size*.5,size,size);g.clip();
-        if(horizontal)line(part,"#3a2215",size*.62);water(part,i,.9);g.restore();
+      box(x,y,size*.52,size*.88,9,null,"#8090b4",1.5);
+      box(x,y,size*.94,size*.48,8,"#101933","#9aaacc",1.7);
+      const i=paths.findIndex(p=>{const j=p.indexOf(bridge);return j>0&&Math.abs(p[j-1]-bridge)===1});
+      if(i>=0){
+        const j=paths[i].indexOf(bridge);
+        g.save();g.beginPath();g.rect(x-size*.5,y-size*.4,size,size*.8);g.clip();
+        tube(paths[i].slice(j-1,j+2),known.has(i)?palette[i]:cyan);g.restore();
       }
     }
-    if(lamp>=0)pic(paths[marked].includes(lamp)?"lamp":"off",cx(lamp),cy(lamp),size*.71);
-    ends.forEach(({i,text},v)=>{
-      const x=cx(v),y=cy(v),r=size*.45;
-      pic("well",x,y,size*.98);
-      if(known.has(i)||drag?.i===i){
-        g.beginPath();g.roundRect(x-r,y-r,2*r,2*r,size*.16);
-        g.lineWidth=size*.075;g.strokeStyle=known.has(i)?colors[i]:"#62deff";g.stroke();
-      }
-      label(text,x,y,Math.min(35,size*.4),size*.699,"#331c0c",true,true);
-      if(i===marked)pic("lamp",x+r*.65,y-r*.79,size*.43);
-    });
     for(const e of walls){
       const a=Math.floor(e/64),b=e%64;
       g.save();g.translate((cx(a)+cx(b))/2,(cy(a)+cy(b))/2);
       if(b-a===1)g.rotate(Math.PI/2);
-      g.shadowBlur=4;g.shadowColor="#331300";g.shadowOffsetY=2;pic("wall",0,0,size*.99,size*.64);g.restore();
+      box(0,0,size*.91,5,2.5,"#bac9e4");g.restore();
     }
-    if(bad){
-      const u=(time-bad.t)*2.4;
-      if(u>=1)bad=null;
-      else{g.globalAlpha=1-u;line(bad.path.slice(0,Math.ceil(bad.path.length*(1-u))+1),"#ef394a",size*.28);g.globalAlpha=1}
-    }
-    if(guide&&time-guide.t<2.7){
-      line(guide.p,"#6c4317",size*.16);line(guide.p,"#ffe678",size*.105);
-      for(const v of guide.p)pic("star",cx(v),cy(v)-size*.25,size*(.24+.09*pulse));
-    }
-    ends.forEach(({i},v)=>{
-      if(!known.has(i))return;
-      const marks=1+i%5;
-      for(let m=0;m<marks;m++)pic(i<5?"seed":"star",cx(v)+(m-(marks-1)/2)*size*.115,cy(v)+size*.373,size*.105);
-    });
-    if(!reduce)for(const f of splash){
-      const u=(time-f.t)*2.5;
-      if(u>=1)continue;
-      g.globalAlpha=1-u;pic("splash",cx(f.v),cy(f.v)-u*27,size*.58);g.globalAlpha=1;
-    }
-    if(age>=0){
-      for(let v=0;v<n*n;v++){
-        const u=reduce?1:clamp((age-(col(v)+row(v))*.052)*4,0,1);
-        if(v===rock||u<=0)continue;
-        if(!ends[v]&&v!==bridge&&v!==lamp){
-          const p=paths.find(a=>a.includes(v));
-          if(p)garden(v,p,p.indexOf(v),1+.14*u,"crop"+stage);
-        }
+    ends.forEach(({i,text},v)=>{
+      const x=cx(v),y=cy(v),r=size*.439,h=known.has(i)?palette[i]:drag&&paths[drag.i][0]===v?cyan:null;
+      box(x,y+2,2*r,2*r,r*.32,"#020610");
+      box(x,y,2*r,2*r,r*.32,vertical(y-r,r*2,"#263754","#17233b","#10192f"),h||"#536782",h?2.2:1.3);
+      if(h){
+        box(x,y,2*r-3,2*r-3,r*.3,vertical(y-r,2*r,h+"4a",h+"06",h+"23"));
+        if(known.has(i))label(i+1,x,y+r*.69,r*.39,r*.65,h);
       }
+      label(text,x,y-(known.has(i)?r*.09:0),Math.min(36,size*.407),size*.81,white,true,true);
+    });
+    if(bad){
+      const u=(time-bad.t)*2.5;
+      if(u>=1)bad=null;
+      else {g.globalAlpha=1-u;tube(bad.path.slice(0,Math.ceil(bad.path.length*(1-u))+1),coral,.64);g.globalAlpha=1}
+    }
+    if(guide&&time-guide.t<2.7){g.globalAlpha=.75;tube(guide.p,palette[4],.55);g.globalAlpha=1}
+    if(!reduce&&age>=0&&age<1.1){
+      const x=age*760-100;
+      const wave=g.createLinearGradient(x-104,0,x+104,0);
+      ramp(wave,"#44e7ff00","#bcffff63","#44e7ff00");
+      g.fillStyle=wave;g.fillRect(X,Y,span,span);
     }
     g.restore();
-    for(let i=0;i<3;i++){
-      const x=94+176*i;pic("paper",x,700,174,70);
-      pic(["undo","reset","hint"][i],x-47,700,47);label(S[3+i],x+23,700,19,94);
-    }
-    if(age>=1.36){
-      g.fillStyle="#1a190f91";g.fillRect(0,0,W,H);
-      pic("paper",270,386,456,315);pic("ribbon",270,261,485,87);
-      label(S[turn===2?15:14],270,261,31,332,"white");
-      for(let i=0;i<stars;i++)pic("star",270+(i-(stars-1)/2)*82,349,79);
-      label(S[21]+"  "+score,270,422,28,324);
-      pic("ribbon",270,493,340,70);label(S[turn===2?17:16],270,493,24,218,"white");
-    }
+    [0,1,2].forEach(i=>{const x=90+i*180;
+      icon(i,x-54,699,i===2?cyan:muted);label(S[3+i],x+23,699,20,108,muted);
+    });
+    if(age>=1.36)finishPanel(S[turn===2?15:14],S[21]+"  "+score,stars,S[turn===2?17:16],493);
   }
   function on(kind,fn,el=c){el.addEventListener(kind,fn,{signal:ev.signal})}
   function point(e){
@@ -753,15 +733,10 @@ function createWaterLines(container,opts){
     raf=requestAnimationFrame(loop);
   }
   const observer=new ResizeObserver(resize);observer.observe(c);on("resize",resize,window);resize();
-  for(const name of names){
-    const a=art[name]=new Image();
-    a.onload=()=>{if(dead)return;if(++loaded===names.length){setup();if(!paused)raf=requestAnimationFrame(loop)}paint()};
-    a.onerror=()=>{error=S[19];paint()};
-    a.src=(name.startsWith("land")?(opts.worldBase??"img/world/"):(opts.assetBase??"img/flow/")).replace(/\/?$/,"/")+name+".webp";
-  }
+  setup();paint();raf=requestAnimationFrame(loop);
   return {
     pause(){if(dead||paused)return;paused=true;release();cancelAnimationFrame(raf);audio?.suspend()},
     resume(){if(!paused||dead)return;paused=false;prev=null;audio?.resume();if(paths&&!done)raf=requestAnimationFrame(loop)},
-    destroy(){if(dead)return;dead=true;ev.abort();cancelAnimationFrame(raf);observer.disconnect();audio?.close();for(const a of Object.values(art))a.onload=a.onerror=null;c.remove()}
+    destroy(){if(dead)return;dead=true;ev.abort();cancelAnimationFrame(raf);observer.disconnect();audio?.close();c.remove()}
   };
 }

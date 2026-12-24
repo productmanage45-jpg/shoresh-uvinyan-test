@@ -1,17 +1,21 @@
 "use strict";
-/* ---------- three NEW games, beside the old ones (2026-12-24) ----------
-   Fruit drop, Water lines and Root search were made by ChatGPT (Astra 6.3) and
-   live in newgames/. They do NOT replace Ball drop, Lines and Shoresh search:
-   he wants to try them side by side first. The journey still plays the old
-   ones. To take these out: drop this file, newgames/, their script lines in
-   index.html, and the "n2" bits in mine.js and arcade.js. */
+/* ---------- three NEON games, beside the old ones (2026-12-24) ----------
+   Orbs, Neon lines and Neon search were built whole by ChatGPT (Astra 6.3) and
+   live in neon/ - no picture files, everything is drawn live. They do NOT
+   replace Ball drop, Lines and Shoresh search: he wants to try them side by
+   side first. The journey still plays the old ones. To take these out: drop
+   this file, neon/, their script lines in index.html, and the N2 bits in
+   mine.js and arcade.js. */
 const N2={
-  n2fruit:{yi:"פרוכט",en:"Fruit drop",dir:"drop",cover:"land8",ratio:480/714,make:()=>createFruitDrop,
-    syi:"צוויי וואָס געהערן צוזאַמען\nוואַקסן אין אַ גרעסערע פרוכט.",sen:"Two that belong together\ngrow into a bigger fruit."},
-  n2water:{yi:"וואַסער־ליניעס",en:"Water lines",dir:"flow",cover:"land4",ratio:540/744,make:()=>createWaterLines,
-    syi:"פארבינד די ווערטער\nאון גיב וואַסער דעם גאַנצן פעלד.",sen:"Connect the pairs and\nwater the whole field."},
-  n2roots:{yi:"וואָרצלען",en:"Root search",dir:"find",cover:"land2",ratio:540/776,make:()=>createRootSearch,
-    syi:"געפין דעם שורש\nאונטער דער ערד.",sen:"Dig up the shoresh\nin the letters."}
+  n2orbs:{yi:"קוילן",en:"Orbs",icon:P_STAR,ratio:480/714,make:()=>createFruitDrop,
+    bg:"radial-gradient(circle at 30% 20%,#23306e,#090d22 70%)",
+    syi:"צוויי וואָס געהערן צוזאַמען\nווערן איין גרעסערע.",sen:"Two that belong together\nbecome one bigger orb."},
+  n2lines:{yi:"נעאָן־ליניעס",en:"Neon lines",icon:P_LINK,ratio:540/744,make:()=>createWaterLines,
+    bg:"radial-gradient(circle at 30% 20%,#0d4a5c,#070f1e 70%)",
+    syi:"פארבינד די ווערטער\nאון פיל אויס דאָס גאַנצע ברעט.",sen:"Connect the pairs and\nfill the whole board."},
+  n2search:{yi:"נעאָן־זוכער",en:"Neon search",icon:P_SPROUT,ratio:540/776,make:()=>createRootSearch,
+    bg:"radial-gradient(circle at 30% 20%,#46206e,#0d0920 70%)",
+    syi:"געפין דעם שורש\nאין די אותיות.",sen:"Find the shoresh\nin the letters."}
 };
 const n2Lv={};                       /* the level picked by hand, per game */
 function n2Name(k){return N2[k]?(lang==="yi"?N2[k].yi:N2[k].en):"";}
@@ -80,12 +84,11 @@ function n2Game(key){
   const over=(r,note)=>{if(!live())return;G.score=r.score;G.n2stars=r.win===false?0:r.stars;
     setTimeout(()=>{if(live())gameOver(key,r.score,note);},1300);};
   const eng=D.make()(box,Object.assign({lang:lang,level:{n:n,stage:jStageOf(n-1)+1},
-    assetBase:"newgames/img/"+D.dir+"/",worldBase:"newgames/img/world/",
     sound:k=>{if(k==="step")beep(520,.04,"sine",.03);else if(k==="drop")beep(330,.07,"triangle",.06);
       else if(k==="merge")sGood();
       else if(k==="combo")[660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,.12,"triangle",.09),i*60));
       else if(k==="danger")beep(220,.25,"sawtooth",.05);else ngSound(k);},
-    /* Fruit drop: only a merge he aimed, between two different texts, shows he knew it */
+    /* Orbs: only a merge he aimed, between two different texts, shows he knew it */
     getItems:()=>last=n2Items(n,14),
     onMerge:e=>{if(!live())return;
       if(!e.ok){wrong(e.item.sk);n2Miss(e.item.a[0],e.item.b,last.map(x=>x.b));}

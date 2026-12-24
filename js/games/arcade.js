@@ -70,8 +70,8 @@ function arcadeResult(key,score,note){
  const box=el("div","arcResult");
  const banner=el("div","arcBanner");
  if(sky){banner.append(skyScene(),skyCraft());}
- else if(["flow","drop","find"].indexOf(key)>=0){banner.classList.add("nocov");}
- else {const im=el("img");im.src=N2[key]?"newgames/img/world/"+N2[key].cover+".webp":ART+"cover_"+(key==="clockrun"?"clock":key)+".webp";im.alt="";banner.appendChild(im);}
+ else if(["flow","drop","find"].indexOf(key)>=0||N2[key]){banner.classList.add("nocov");}
+ else {const im=el("img");im.src=ART+"cover_"+(key==="clockrun"?"clock":key)+".webp";im.alt="";banner.appendChild(im);}
  const stats=el("div","arcStats");
  const stars=el("div","arcStars");stars.setAttribute("aria-label",rating+"/3");
  for(let i=0;i<3;i++){let s=el("span",i<rating?"earned":"empty");s.innerHTML=skyStar();s.style.animationDelay=i*.13+"s";stars.appendChild(s);}

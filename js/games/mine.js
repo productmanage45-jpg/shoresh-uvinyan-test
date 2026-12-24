@@ -223,7 +223,7 @@ function viewGames(){
    ["flow",P_LINK,gameName("flow"),ngT("ציי אַ ליניע פון יעדן וואָרט\nצו זיין פאָר.","Draw a line from each word\nto its partner."),"linear-gradient(145deg,#2E86DE,#20BF6B)",1],
    ["drop",P_STAR,gameName("drop"),ngT("לאָז דעם באַל פאַלן\nלעבן זיין פאָר.","Drop each ball\nnext to its partner."),"linear-gradient(145deg,#F7B731,#E84855)",1],
    ["find",P_SPROUT,gameName("find"),ngT("געפין דעם שורש\nאין די אותיות.","Find the shoresh\nin the letters."),"linear-gradient(145deg,#0FB9B1,#8854D0)",1],
-   ...Object.keys(N2).map(k=>[k,P_STAR,n2Name(k),lang==="yi"?N2[k].syi:N2[k].sen,"",0,"newgames/img/world/"+N2[k].cover+".webp"]),
+   ...Object.keys(N2).map(k=>[k,N2[k].icon,n2Name(k),lang==="yi"?N2[k].syi:N2[k].sen,N2[k].bg,1]),
    ["pasuk",P_SCROLL,tr().gPasuk,tr().gPasukT,"linear-gradient(145deg,#FFB03A,#E0553B)"]
   ].forEach(g=>{
     if(fits.indexOf(g[0])<0)return;
@@ -239,7 +239,8 @@ function viewGames(){
     const cw=el("div","gcovw"+(g[5]?" nocov":""));
     if(g[5]){cw.style.background=g[4];cw.appendChild(ic);}
     else{const cov=document.createElement("img");cov.className="gcov";cov.alt="";cov.loading="lazy";
-      cov.src=g[6]||ART+"cover_"+g[0]+".webp";if(g[6])cw.appendChild(el("span","n2new",lang==="yi"?"ניי":"New"));cw.appendChild(cov);if(shut)cw.appendChild(ic);}
+      cov.src=ART+"cover_"+g[0]+".webp";cw.appendChild(cov);if(shut)cw.appendChild(ic);}
+    if(N2[g[0]])cw.appendChild(el("span","n2new",lang==="yi"?"ניי":"New"));
     b.classList.add("hascov");b.appendChild(cw);
     b.appendChild(el("div","gt",g[2]));
     b.appendChild(el("div","gs",splitLines(shut?tr().gLock:g[3])));
@@ -309,7 +310,7 @@ function gameNow(topic){
    are left in the file as dead code for the sweep - nothing reaches them. */
 const GFITS={
   /* pasuk came off this list at i27 - it lives in דער פסוק now, not here */
-  mix:    ["sky","mine","clock","match","flow","drop","find","n2fruit","n2water","n2roots"],
+  mix:    ["sky","mine","clock","match","flow","drop","find","n2orbs","n2lines","n2search"],
   words:  ["sky","mine","catch","clock","match","flow","drop"],
   shoresh:["sky","mine","catch","clock","match","family","flow","drop","find"],
   verb:   ["sky","mine","catch","clock","match","sort"],
