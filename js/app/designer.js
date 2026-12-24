@@ -82,9 +82,9 @@ function dzLight(h){const n=parseInt(h.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255
 function dzBandHex(i){const m=/#([0-9A-Fa-f]{6})/.exec(DZ_BAND0[i]!==undefined?DZ_BAND0[i]:(BANDS[i]?BANDS[i].g:""));return m?"#"+m[1]:"#5B3DF5";}
 
 /* ---- the home screen: order and hidden blocks ---- */
-const DZ_HOME=[["prog","פאָרשריט־שטרייף","Progress bar"],["doors","הויפּט־קאַרטלעך","The main cards"],["paths","מיינע וועגן","My paths"],
+const DZ_HOME=[["doors","הויפּט־קאַרטלעך","The main cards"],["paths","מיינע וועגן","My paths"],
   ["summary","ווערטער־סך־הכל","Words summary"],["medals","מעדאַלן","Medals"]];
-const DZ_CARDS=[["dw","מיינע ווערטער","My words"],["d4","מיינע שרשים","My shoroshim"],
+const DZ_CARDS=[["dlv","מיין לעוועל (דער גרויסער)","My level (the big card)"],["dw","מיינע ווערטער","My words"],["d4","מיינע שרשים","My shoroshim"],
   ["d5","תחיליות און סופיות","Prefixes & endings"],["d2","חזר אויף וואָס איז שוואַך","Go over what is shaky"],["dpl","וואו האַלט איך","Where am I holding"]];
 const DZ_TABS=[["learn","לערנען","Learn"],["5","שפּילן","Games"],["6","וואָס איך קען","Mastery"],["7","כללים","Rules"]];
 /* an order saved before a block existed: the old big card "d1" is My words
@@ -98,10 +98,10 @@ function dzOrd(list,saved){const keys=list.map(x=>x[0]);
   return o;}
 function dzHome(){
   const H=DZ.home||{};
-  const tag={prog:host.querySelector(".homeProg"),doors:host.querySelector(".doors"),paths:host.querySelector(".homePaths"),
+  const tag={doors:host.querySelector(".doors"),paths:host.querySelector(".homePaths"),
     summary:host.querySelector(".wordSummary"),medals:host.querySelector(".mcase")};
   const ord=dzOrd(DZ_HOME,H.order),hide=H.hide||[];
-  let anchor=tag.prog||tag.doors||tag.paths;if(!anchor)return;
+  let anchor=tag.doors||tag.paths;if(!anchor)return;
   const parent=anchor.parentNode,marker=document.createComment("dz");parent.insertBefore(marker,anchor);
   ord.forEach(k=>{const n=tag[k];if(!n)return;parent.insertBefore(n,marker);n.style.display=hide.indexOf(k)>=0?"none":"";});
   marker.remove();

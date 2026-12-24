@@ -1053,19 +1053,25 @@ function viewHome(){
   if((renAsk||delAsk)&&rec&&!rec.guest)host.appendChild(learnerBar());
 
   /* a small progress bar in front - not the main thing */
-  /* My levels - the one ladder that mixes the skills (js/app/levels.js) */
+  const g=el("div","doors");
+  /* My level - the big card again (his call, 2026-12-24). One level that
+     keeps growing; Start runs the next lesson of it (js/app/levels.js). */
   if(rec&&typeof lvxBuild==="function"){
     lvxCheck();
-    const L=lvxBuild(),at=Math.min(lvxSt().at,L.length-1),s=lvxState(at);
-    const pg=el("button","homeProg");pg.type="button";
-    pg.appendChild(el("span","hpl",(yi?"מיין לעוועל ":"My level ")+(at+1)));
-    const bar=el("span","hpbar"),f=el("i");f.style.width=(s.n?Math.round(100*s.m/s.n):0)+"%";bar.appendChild(f);pg.appendChild(bar);
-    pg.appendChild(el("span","hpn",s.m+" / "+s.n+(yi?" געקענט":" mastered")));
-    pg.appendChild(el("span","hpgo",yi?"גיי ווייטער":"Continue"));
-    pg.onclick=()=>openPath("levels");
-    host.appendChild(pg);
+    const L=lvxBuild(),at=Math.min(lvxSt().at,L.length-1),st=lvxState(at),lv=L[at];
+    const b=el("button","unit door d1 dlv");b.type="button";
+    b.appendChild(studioBook());
+    b.appendChild(el("span","unitLevel",tr().lvl+" "+(at+1)));
+    b.appendChild(el("span","unitTitle",yi?"מיין לעוועל":"My level"));
+    b.appendChild(el("span","unitSub",yi?lv.he:lv.en));
+    const bar=el("span","unitTrack"),fill=el("i");fill.style.width=(st.n?Math.round(100*st.m/st.n):0)+"%";
+    bar.appendChild(fill);b.appendChild(bar);
+    b.appendChild(el("span","unitCount",st.m+" / "+st.n+(yi?" געקענט":" mastered")));
+    const start=el("span","launch",st.m?(yi?"גיי ווייטער":"Continue"):(yi?"הויב אָן":"Start lesson"));
+    start.appendChild(studioIcon("arrow"));b.appendChild(start);
+    b.onclick=()=>{lvxStart(at);};
+    g.appendChild(b);
   }
-  const g=el("div","doors");
   const choices=[];
   const door=(cls,t,sub,fn,off,prog)=>{
     if(["dw","d1","d4","d5"].includes(cls))choices.push({fn,t,pct:prog?prog.pct:0});

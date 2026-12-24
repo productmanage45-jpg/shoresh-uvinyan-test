@@ -8,8 +8,6 @@
 let pathSec=null;          /* which section the path screen shows */
 let pathFrom=null;         /* the section a lesson was opened from, for the way back */
 const PATHS={
-  levels:{v:0,he:"מיינע לעוועלס",en:"My levels",mixed:true,sets:()=>lvxBuild(),ids:st=>st.items,
-    state:i=>lvxState(i),cap:()=>lvxSt().at,start:i=>lvxPrep(i)},
   words:{v:1,he:"ווערטער",en:"Words",sets:()=>VSETS,ids:st=>st.words.map(w=>"w_"+w.k),
     start:i=>{view=1;vwMode="quiz";vwReview=false;vsSel=[i];buildMq(true);return mq&&mq.length;}},
   shoresh:{v:2,he:"שרשים",en:"Shoroshim",sets:()=>SHSETS,ids:st=>st.roots.map(r=>"r_"+r),

@@ -1,56 +1,68 @@
 "use strict";
-/* ---------- My levels: one ladder that mixes the skills ----------
+/* ---------- My level: one level that keeps growing ----------
    His call, 2026-12-24. Words, shoresh and prefixes/endings were three
    ladders, each with its own all-or-nothing test: 23 right out of 24 and he
-   took the whole thing again. Now there is one ladder of levels, and a level
-   is a mix:
-     levels 1-3   the most common 3-letter words (meaning)
-     levels 4-6   new words + shoresh
-     levels 7-9   new words + prefixes
-     levels 10-12 new words + endings
-     13 and on    new words + one more shoresh and one more piece each level
+   took the whole thing again. Now there is ONE level, the big card on the
+   home screen, and it only grows: words; then words and shoresh; then words,
+   shoresh and prefixes; then all four. A new skill comes in strong and then
+   settles to an even share; the older ones never leave (lvxWeights).
    An item is mastered the way it always is on this site - four right in a
    row - and it is the SAME skill the sections use, so practice anywhere
-   counts here and the other way round. Nothing he has mastered is asked
-   again as new work.
-   Passing a level does not wait for every item: at 75% of the level he moves
-   up, and whatever he has not mastered goes WITH him into the next level. So
-   two boys on the same level can have different things in it.
-   After the 3-letter words come the 4-letter ones, then the 2-letter ones,
-   then the longer ones. */
+   counts here and the other way round.
+   He moves up at 75% of a level; what he has not mastered comes WITH him into
+   the next one, so two boys on the same level can have different things in it.
+   Order: the commonest 3-letter words first, then 4-letter, then 2-letter,
+   then longer; shoroshim in the order of the shoresh section. */
 const LVX_WORDS=["asherw", "eretzw", "hayahw", "yomw", "bayis", "davar", "isha", "tzivah", "shanah", "eved", "ohel", "ayin", "zos", "kesef", "mayimw", "eleh", "echad", "hinei", "nefesh", "kumw", "tachas", "kodesh", "meah", "yada", "ir", "shemen", "zahav", "atahyou", "rosh", "beinw", "derech", "sadeh", "chatzer", "melech", "bokerw", "shor", "eidah", "regel", "adam", "atah", "basar", "pesach", "erevw", "tovw", "beged", "tzon", "zera", "aniw", "atem", "bakar", "even", "odw", "chutz", "shaar", "meod", "lechem", "orech", "elef", "naar", "meat", "orw", "kolw", "ayil", "eser", "pri", "sheini", "keves", "chodesh", "cherev", "chalav", "amah", "raav", "eisev", "mosw", "osw", "parah", "ruachw", "zavas", "afar", "kaved", "roeh", "terem", "choshechw", "matar", "anan", "ochel", "machar", "malei", "chadash", "maher", "beer", "cheit", "negef", "chitah", "eimek", "tzava", "bni", "veim", "ish", "lamah", "katon", "sus", "kelev", "shemesh", "rov", "ani2", "mateh", "aten", "hu", "hiw", "imcha", "imo", "ito", "imah", "meeis", "elai", "osam", "osah", "dvash", "zecher", "kahal", "lanu", "lachem", "lahem", "mimcha", "shalem", "itcha", "imahm", "hataf", "kerem", "nachash", "iver", "lases", "gamal", "chayim", "acharei", "makomw", "adamah", "nechoshes", "baruch", "shamayimw", "amud", "anochi", "gadol", "saviv", "lemaan", "bris", "olam", "oznei", "laylaw", "gvul", "ulai", "chamor", "oyev", "bechor", "shalom", "tamid", "chazakah", "karov", "bilti", "madua", "reikam", "yachdav", "achiha", "adon", "lifnei", "hayom", "vehayah", "imadi", "imanu", "imachem", "alken", "elecha", "elav", "eleha", "mimeni", "leimor", "vayhiw", "besochw", "vayaasw", "vayarw", "machaneh", "levado", "vayikach", "vayelech", "vayashov", "vayarotz", "vayetzei", "vayiten", "vayavo", "vayalen", "rachok", "yabashahw", "mitoch", "hayeor", "vayakom", "vayisa", "vayeshev", "leechol", "kamohu", "hineni", "reieihu", "naarah", "einai", "yumas", "yeshalem", "vayiven", "mimenu", "kulanu", "aviv", "banos", "avos", "panav", "ishto", "elto", "kol", "al", "lo", "ben", "ki", "kach", "av", "min", "am", "yad", "imif", "zeh", "ad", "ach2", "sham", "im", "o", "etz", "dam", "gam", "shem", "har", "mah", "ken", "na", "hem", "esh", "rav", "lev", "eis", "ra", "ger", "eim", "hen", "mi", "ach", "rak", "koh", "seh", "az", "par", "poh", "bas", "mes", "at", "bo", "bah", "koach", "peh", "liw", "lecha", "low", "lahw", "dag", "melachah", "anachnu", "reishis", "gmalim", "mishpachah", "lefanav", "lefanecha", "gdi", "aleichem", "aleihem", "vayomerw", "vayikraw", "vayishma", "vaydaber", "leolam", "anashim", "vayishlach", "vayimtza", "baavur", "avodah", "vayaamod", "vayisu", "vayachanu", "liros", "lishtos", "lishmor", "einav", "vayitzak", "vayivku", "shneihem", "lezikaron"];   /* 3-letter words first, then 4-letter, then 2-letter, then longer - each group most common in the Chumash first */
 const LVX_PRE=["s_vav_hib","s_hey_yed","s_bet","s_lamed","s_mem","s_kaf"];
 const LVX_SUF=["af_sy_vav","af_sy_kaf","af_sr_mem","af_sr_nun","af_sy_yud","af_sy_hey","af_sr_vav","af_sr_kaf"];
 const LVX_PASS=.75, LVX_Q=12, LVX_CARRY=6;
 let LVX=null,lxQ=null,lxIdx=0,lxSel=null,lxShown=false,lxRight=0,lxLevel=0,lxPassed=false;
+/* How much of each skill a level carries - his call, 2026-12-24: it only
+   ever GROWS. Words alone first; then words and shoresh, for a good while;
+   then prefixes come in strong (about two thirds) and settle to an even
+   share; then endings the same way. The older skills never leave - they
+   only take a smaller share. */
+function lvxWeights(n){
+  const W1={w:1};
+  if(n<=3)return W1;
+  if(n<=9)return n<=5?{w:.5,s:.5}:{w:.5,s:.5};
+  if(n===10)return {p:2/3,w:1/6,s:1/6};
+  if(n===11)return {p:.5,w:.25,s:.25};
+  if(n<=14)return {w:1/3,s:1/3,p:1/3};
+  if(n===15)return {e:2/3,w:1/9,s:1/9,p:1/9};
+  if(n===16)return {e:.5,w:1/6,s:1/6,p:1/6};
+  return {w:.25,s:.25,p:.25,e:.25};
+}
+const LVX_NEW=8;
 function lvxBuild(){
   if(LVX)return LVX;
   const wk={};VSETS.forEach(s=>s.words.forEach(w=>{wk[w.k]=w;}));
-  const words=LVX_WORDS.filter(k=>wk[k]);
-  /* roots that have a real question: a word whose shoresh is not simply
-     its own letters */
-  const roots=[];SHSETS.forEach(s=>s.roots.forEach(r=>{if(roots.indexOf(r)<0&&lvxRootWords(r).length)roots.push(r);}));
-  const afx=id=>AFFIX.filter(a=>a.id===id)[0];
-  const pre=LVX_PRE.filter(afx),suf=LVX_SUF.filter(afx);
-  const L=[];let wi=0,ri=0,pi=0,si=0;
-  const nm=(he,en)=>({he:he,en:en});
-  const take=(arr,i,n)=>arr.slice(i,i+n);
-  for(let n=1;n<=3;n++){L.push(Object.assign({items:take(words,wi,8).map(k=>"w_"+k)},nm("ווערטער","Words")));wi+=8;}
-  for(let n=0;n<3;n++){L.push(Object.assign({items:take(words,wi,6).map(k=>"w_"+k).concat(take(roots,ri,2).map(r=>"r_"+r))},nm("ווערטער און שורש","Words and shoresh")));wi+=6;ri+=2;}
-  for(let n=0;n<3;n++){L.push(Object.assign({items:take(words,wi,6).map(k=>"w_"+k).concat(take(pre,pi,2))},nm("ווערטער און תחיליות","Words and prefixes")));wi+=6;pi+=2;}
-  for(let n=0;n<3;n++){L.push(Object.assign({items:take(words,wi,6).map(k=>"w_"+k).concat(take(suf,si,2))},nm("ווערטער און סופיות","Words and endings")));wi+=6;si+=2;}
-  /* from here every level has new words and ONE more shoresh, and while
-     any are left, one more ending - until the words run out */
-  while(wi<words.length){
-    const it=take(words,wi,6).map(k=>"w_"+k);wi+=6;
-    if(ri<roots.length){it.push("r_"+roots[ri]);ri++;}
-    if(si<suf.length){it.push(suf[si]);si++;}
-    L.push(Object.assign({items:it},nm("אַלעס צוזאַמען","All together")));
+  /* each skill's things in the order a boy should meet them: words and
+     shoroshim by how common they are, prefixes and endings from the
+     commonest down */
+  const pools={w:LVX_WORDS.filter(k=>wk[k]).map(k=>"w_"+k),s:[],p:LVX_PRE.filter(id=>AFFIX.some(a=>a.id===id)),
+    e:LVX_SUF.filter(id=>AFFIX.some(a=>a.id===id))};
+  SHSETS.forEach(st=>st.roots.forEach(r=>{if(pools.s.indexOf("r_"+r)<0&&lvxRootWords(r).length)pools.s.push("r_"+r);}));
+  const at={w:0,s:0,p:0,e:0},L=[];
+  for(let n=1;at.w<pools.w.length||at.s<pools.s.length;n++){
+    const wt=lvxWeights(n),items=[];
+    /* new things for this level, shared out by the weights; a skill with
+       nothing new left gives its places to words, then shoresh */
+    const ks=Object.keys(wt),cnt={};let used=0;
+    ks.forEach(k=>{cnt[k]=Math.floor(LVX_NEW*wt[k]);used+=cnt[k];});
+    ks.slice().sort((a,b)=>(LVX_NEW*wt[b]%1)-(LVX_NEW*wt[a]%1)).forEach(k=>{if(used<LVX_NEW){cnt[k]++;used++;}});
+    let spare=0;
+    ks.forEach(k=>{const left=pools[k].length-at[k];if(cnt[k]>left){spare+=cnt[k]-left;cnt[k]=left;}});
+    ["w","s"].forEach(k=>{if(!spare||!(k in wt||k==="w"))return;const left=pools[k].length-at[k]-(cnt[k]||0);
+      const t=Math.min(spare,Math.max(0,left));cnt[k]=(cnt[k]||0)+t;spare-=t;});
+    Object.keys(cnt).forEach(k=>{for(let j=0;j<cnt[k];j++)items.push(pools[k][at[k]++]);});
+    if(!items.length)break;
+    const has=k=>k in wt;
+    const he=["ווערטער"].concat(has("s")?["שורש"]:[],has("p")?["תחיליות"]:[],has("e")?["סופיות"]:[]).join(" · ");
+    const en=["Words"].concat(has("s")?["shoresh"]:[],has("p")?["prefixes"]:[],has("e")?["endings"]:[]).join(" · ");
+    L.push({n:n,items:items,wt:wt,he:he,en:en});
   }
-  /* any shoroshim still left share the last levels, four at a time */
-  while(ri<roots.length){const it=[];for(let k=0;k<4&&ri<roots.length;k++){it.push("r_"+roots[ri]);ri++;}
-    L.push(Object.assign({items:it},nm("שרשים","Shoroshim")));}
-  L.forEach((s,i)=>{s.n=i+1;});
   LVX=L;return L;
 }
 function lvxRootWords(r){
@@ -114,27 +126,38 @@ function lvxQuestion(id){
     word:word,afx:a,opts:shuffle([a].concat(foils)).map(x=>({t:say(x),he:false,ok:x.id===a.id}))};
 }
 function lvxBuildLesson(i){
-  const L=lvxBuild(),it=lvxItems(i),todo=it.filter(id=>!lvxM(id));
-  const known=[];for(let j=0;j<=Math.min(i,L.length-1);j++)lvxItems(j).forEach(id=>{if(lvxM(id)&&known.indexOf(id)<0)known.push(id);});
-  const nNew=todo.length?Math.round(LVX_Q*(known.length?2/3:1)):0;
+  const L=lvxBuild(),lv=L[Math.min(i,L.length-1)],it=lvxItems(i),wt=lv.wt;
+  const skill=id=>id[0]==="w"?"w":id[0]==="r"?"s":(LVX_PRE.indexOf(id)>=0?"p":"e");
+  /* everything he has met so far, by skill, for review */
+  const seen={w:[],s:[],p:[],e:[]};
+  for(let j=0;j<=Math.min(i,L.length-1);j++)lvxItems(j).forEach(id=>{const k=skill(id);if(seen[k].indexOf(id)<0)seen[k].push(id);});
+  const ks=Object.keys(wt),want={};let used=0;
+  ks.forEach(k=>{want[k]=Math.floor(LVX_Q*wt[k]);used+=want[k];});
+  ks.slice().sort((a,b)=>(LVX_Q*wt[b]%1)-(LVX_Q*wt[a]%1)).forEach(k=>{if(used<LVX_Q){want[k]++;used++;}});
   const ids=[];
-  /* the not-yet-mastered items in turns, never the same one twice running */
-  let pool=shuffle(todo.slice());
-  for(let k=0;k<nNew;k++){if(!pool.length)pool=shuffle(todo.slice());let id=pool.shift();
-    if(ids.length&&ids[ids.length-1]===id&&pool.length){pool.push(id);id=pool.shift();}ids.push(id);}
-  const rv=shuffle(known.slice());while(ids.length<LVX_Q&&rv.length)ids.splice((Math.random()*(ids.length+1))|0,0,rv.shift());
-  while(ids.length<LVX_Q&&it.length)ids.push(it[(Math.random()*it.length)|0]);
-  return ids.map(lvxQuestion).filter(Boolean);
+  ks.forEach(k=>{
+    const todo=shuffle(it.filter(id=>skill(id)===k&&!lvxM(id)));
+    const rev=shuffle(seen[k].filter(id=>lvxM(id)||it.indexOf(id)<0));
+    for(let q=0;q<want[k];q++){
+      /* new work first, in turns; then review of the same skill */
+      let id=todo.length?todo[q%todo.length]:(rev.length?rev[q%rev.length]:null);
+      if(!id){const any=it.filter(x=>skill(x)===k);id=any.length?any[q%any.length]:null;}
+      if(id)ids.push(id);}
+  });
+  /* mixed, and never the same thing twice in a row */
+  const out=shuffle(ids);
+  for(let j=1;j<out.length;j++)if(out[j]===out[j-1]){const s2=out.findIndex((x,m)=>m>j&&x!==out[j]);if(s2>0){const t=out[j];out[j]=out[s2];out[s2]=t;}}
+  return out.map(lvxQuestion).filter(Boolean);
 }
 function lvxPrep(i){lxLevel=i;lxQ=lvxBuildLesson(i);lxIdx=0;lxSel=null;lxShown=false;lxRight=0;lxPassed=false;
   subView="lvx";return lxQ.length;}
 function lvxStart(i){
-  lvxPrep(i);atHome=false;fromHome=true;pathFrom="levels";lessonOn=true;render();
+  lvxPrep(i);atHome=false;fromHome=true;pathFrom=null;lessonOn=true;render();
   try{window.scrollTo({top:0});}catch(e){}
 }
 function viewLvLesson(){
   const yi=lang==="yi";
-  if(!lxQ||!lxQ.length){subView=null;openPath("levels");return;}
+  if(!lxQ||!lxQ.length){subView=null;goHome();return;}
   if(lxIdx>=lxQ.length){
     const was=lvxSt().at,moved=lvxCheck();
     const c=el("div","card lxdone");
@@ -146,8 +169,8 @@ function viewLvLesson(){
     const row=el("div","row");
     const a=el("button","btn",yi?"נאָך אַ לעקציע":"Another lesson");a.type="button";
     a.onclick=()=>lvxStart(Math.min(lvxSt().at,lvxBuild().length-1));
-    const b=el("button","btn ghost",yi?"צוריק צום וועג":"Back to the path");b.type="button";
-    b.onclick=()=>{lessonOn=false;subView=null;pathFrom=null;openPath("levels");};
+    const b=el("button","btn ghost",yi?"צוריק אַהיים":"Back home");b.type="button";
+    b.onclick=()=>{lessonOn=false;subView=null;goHome();};
     row.appendChild(a);row.appendChild(b);c.appendChild(row);host.appendChild(c);return;}
   const q=lxQ[lxIdx],c=el("div","card lxcard");
   const tag=el("div","lxtag",q.kind==="r"?(yi?"שורש":"Shoresh"):q.kind==="a"?(q.afx.g==="pre"?(yi?"תחילה":"Prefix"):(yi?"סוף":"Ending")):(yi?"וואָרט":"Word"));
