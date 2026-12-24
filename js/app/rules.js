@@ -1030,7 +1030,7 @@ function viewTeacher(){
 }
 /* a game left running behind the home screen kept its clock going and
    marked words wrong that he never saw - the tabs stop it, so home does too */
-function goHome(){if(G&&typeof gStop==="function")gStop();if(typeof pathFrom!=="undefined")pathFrom=null;fromHome=false;lessonOn=false;atHome=true;subView=null;gSel=null;render();try{window.scrollTo({top:0});}catch(e){}}
+function goHome(){if(typeof JRN!=="undefined")JRN=null;if(G&&typeof gStop==="function")gStop();if(typeof pathFrom!=="undefined")pathFrom=null;fromHome=false;lessonOn=false;atHome=true;subView=null;gSel=null;render();try{window.scrollTo({top:0});}catch(e){}}
 const P_ARROW="M14 5l7 7-7 7-1.4-1.4 4.6-4.6H3v-2h14.2l-4.6-4.6z";
 const P_LADDER="M6 2h2v20H6zM16 2h2v20h-2zM8 5h8v2H8zM8 10h8v2H8zM8 15h8v2H8z";
 function viewHome(){
@@ -1056,20 +1056,23 @@ function viewHome(){
   const g=el("div","doors");
   /* My level - the big card again (his call, 2026-12-24). One level that
      keeps growing; Start runs the next lesson of it (js/app/levels.js). */
-  if(rec&&typeof lvxBuild==="function"){
+  if(rec&&typeof lvxBuild==="function"&&typeof jStages==="function"){
+    /* My journey - the big card (his call, 2026-12-24): stages of levels,
+       each ending in a boss. The map is js/app/journey.js. */
     lvxCheck();
-    const L=lvxBuild(),at=Math.min(lvxSt().at,L.length-1),st=lvxState(at),lv=L[at];
+    const S=jStages(),j=jSt(),cs=S[j.st];
+    let got=0,all=0;for(let n=cs.a;n<=cs.b;n++){all+=3;got+=jStars(n-1);}
     const b=el("button","unit door d1 dlv");b.type="button";
     b.appendChild(studioBook());
-    b.appendChild(el("span","unitLevel",tr().lvl+" "+(at+1)));
-    b.appendChild(el("span","unitTitle",yi?"מיין לעוועל":"My level"));
-    b.appendChild(el("span","unitSub",yi?lv.he:lv.en));
-    const bar=el("span","unitTrack"),fill=el("i");fill.style.width=(st.n?Math.round(100*st.m/st.n):0)+"%";
+    b.appendChild(el("span","unitLevel","Stage "+(j.st+1)));
+    b.appendChild(el("span","unitTitle",yi?"מיין וועג":"My journey"));
+    b.appendChild(el("span","unitSub",yi?cs.yi:cs.en));
+    const bar=el("span","unitTrack"),fill=el("i");fill.style.width=(all?Math.round(100*got/all):0)+"%";
     bar.appendChild(fill);b.appendChild(bar);
-    b.appendChild(el("span","unitCount",st.m+" / "+st.n+(yi?" געקענט":" mastered")));
-    const start=el("span","launch",st.m?(yi?"גיי ווייטער":"Continue"):(yi?"הויב אָן":"Start lesson"));
+    b.appendChild(el("span","unitCount","★ "+got+" / "+all));
+    const start=el("span","launch",got?(yi?"גיי ווייטער":"Continue"):(yi?"הויב אָן":"Start"));
     start.appendChild(studioIcon("arrow"));b.appendChild(start);
-    b.onclick=()=>{lvxStart(at);};
+    b.onclick=()=>{openJourney();};
     g.appendChild(b);
   }
   const choices=[];

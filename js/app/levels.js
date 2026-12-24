@@ -158,6 +158,7 @@ function lvxStart(i){
 function viewLvLesson(){
   const yi=lang==="yi";
   if(!lxQ||!lxQ.length){subView=null;goHome();return;}
+  if(lxIdx>=lxQ.length&&typeof JRN!=="undefined"&&JRN){jQuizDone();return;}
   if(lxIdx>=lxQ.length){
     const was=lvxSt().at,moved=lvxCheck();
     const c=el("div","card lxdone");
@@ -188,7 +189,8 @@ function viewLvLesson(){
     box.appendChild(b);});
   c.appendChild(box);
   if(!lxShown){const ck=el("button","btn",tr().check);ck.type="button";ck.disabled=lxSel===null;
-    ck.onclick=()=>{const ok=!!q.opts[lxSel].ok;lxShown=true;if(ok)lxRight++;mark([q.id],ok);render();};c.appendChild(ck);}
+    ck.onclick=()=>{const ok=!!q.opts[lxSel].ok;lxShown=true;if(ok)lxRight++;mark([q.id],ok);
+      if(!ok&&typeof JRN!=="undefined"&&JRN&&JRN.miss)JRN.miss.push(q.id);render();};c.appendChild(ck);}
   else{const nx=el("button","btn",tr().next);nx.type="button";nx.style.marginTop="12px";
     nx.onclick=()=>{lxIdx++;lxSel=null;lxShown=false;render();};c.appendChild(nx);}
   host.appendChild(c);

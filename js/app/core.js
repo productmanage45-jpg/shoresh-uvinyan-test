@@ -119,6 +119,11 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
   if(!(a.tlv&&Object.keys(a.tlv).length)&&b.tlv)a.tlv=b.tlv;
   if(!a.pin&&b.pin)a.pin=b.pin;
   if(b.lvx&&(!a.lvx||(+b.lvx.at||0)>(+a.lvx.at||0)))a.lvx=b.lvx;
+  if(b.jrn&&typeof b.jrn==="object"){const A=a.jrn&&typeof a.jrn==="object"?a.jrn:{};
+    const B=b.jrn,J={st:Math.max(+A.st||0,+B.st||0),stars:{},boss:{},intro:Object.assign({},B.intro||{},A.intro||{})};
+    ["stars","boss"].forEach(k=>{[A[k]||{},B[k]||{}].forEach(o=>Object.keys(o).forEach(x=>{J[k][x]=Math.max(+J[k][x]||0,+o[x]||0);}));});
+    if(typeof A.st!=="number"&&typeof B.st!=="number")delete J.st;
+    a.jrn=J;}
   if(!a.placed&&b.placed)a.placed=b.placed;
   a.pln=Math.max(a.pln||0,b.pln||0);
   if(!a.plskip&&b.plskip)a.plskip=b.plskip;
@@ -135,7 +140,9 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
 const SAVE_KEYS={name:"",skills:{},pts:0,streak:0,bestStreak:0,best:{},md:{},hw:{},fp:{},
   pin:"",tlv:{},unl:{},placed:"",pln:0,plskip:"",park:{},cst:{},skin:"",
   /* My levels (js/app/levels.js): the level he is on, and what he carried up */
-  lvx:{}};
+  lvx:{},
+  /* My journey (js/app/journey.js): stage he is on, stars, boss bests */
+  jrn:{}};
 /* on a learner but deliberately never saved */
 const LOCAL_KEYS={id:1,guest:1,updated:1};
 function pickSaved(r){

@@ -487,6 +487,8 @@ function render_(){
   if(subView==="place")viewPlacement();
   else if(subView==="path"&&rec)viewPath();
   else if(subView==="lvx"&&rec)viewLvLesson();
+  else if(subView==="jrn"&&rec)viewJourney();
+  else if(subView==="jintro"&&rec)viewJIntro();
   else if(subView==="badges"&&rec)viewBadges();
   else if(subView==="report"&&rec)viewReport();
   else if(atHome&&rec)viewHome();
@@ -661,7 +663,8 @@ function lessonChrome(){
 (function(){
   const x=$("#lxbtn");
   x.appendChild(svg("M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"));
-  x.onclick=()=>{if(typeof pathBack==="function"&&pathBack())return;
+  x.onclick=()=>{if(typeof JRN!=="undefined"&&JRN){lessonOn=false;jBack();return;}
+    if(typeof pathBack==="function"&&pathBack())return;
     if(fromHome)goHome();else{lessonOn=false;render();}};
 })();
 /* Once an answer is in, the verdict and the one button that moves on come off
