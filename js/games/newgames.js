@@ -375,3 +375,75 @@ gameFind=function(){
       setTimeout(()=>{if(G&&!G.over)gameOver("find",r.score,G.done+" "+ngT("שרשים","shoroshim"));},1200);}
   },ngEngineFonts())));
 };}
+
+/* ---- Ball drop 2 (ChatGPT, 2026-12-24): words feed growing category balls.
+   Stage 1 shoresh, stage 2 adds tense, stage 3 adds who (guf). A word can go
+   into any active category it belongs to, so it is no longer 1-to-1. ---- */
+function bd2Words(){
+  /* every verb form whose tense and person are unambiguous, with its shoresh */
+  const out=[],seen={};
+  VERBS.forEach(v=>GROUPS.forEach(g=>TENSES.forEach((t,ti)=>v.f[g.id][t.id].forEach(f=>{
+    if(seen[f])return;const ms=matchesFor(v,f);
+    const ts={},ps={};ms.forEach(m=>{ts[m[1]]=1;ps[m[2]]=1;});
+    if(Object.keys(ts).length!==1)return;seen[f]=1;
+    const tags={sh:v.sh,t:TENSES[+Object.keys(ts)[0]].id};
+    if(Object.keys(ps).length===1)tags.g=String(+Object.keys(ps)[0]+1);
+    out.push({text:f,tags:tags});}))));
+  /* and the words he knows from his journey that have a shoresh */
+  const sc=typeof jScope==="function"?(jScope()||jFreeItems()):[];
+  (sc||[]).filter(id=>id.indexOf("r_")===0).forEach(id=>{const r=id.slice(2);
+    lvxRootWords(r).slice(0,4).forEach(w=>{if(!seen[w.t]){seen[w.t]=1;out.push({text:w.t,tags:{sh:r}});}});});
+  return out;
+}
+function bd2Label(kind,value){
+  if(kind==="sh")return shTxt(value);
+  if(kind==="t"){const t=TENSES.filter(x=>x.id===value)[0];return t?t.he:value;}
+  if(kind==="g")return PERSONS[(+value||1)-1]||value;
+  return value;
+}
+function bd2Skill(kind,value){
+  if(kind==="sh")return SHLEVEL[value]?["r_"+value]:[];
+  if(kind==="t")return ["zman"];
+  if(kind==="g")return ["guf"];
+  return [];
+}
+if(typeof gameDrop==="function"){const bdOld=gameDrop;
+gameDrop=function(){
+  if(typeof createBallDrop2!=="function")return bdOld();
+  const all=bd2Words();
+  if(all.length<12){host.appendChild(gameHead(gameName("drop")));host.appendChild(el("div","note",tr().sThin));return;}
+  const yi=lang==="yi";
+  const stages=[{name:yi?"שורש":"Shoresh",kinds:["sh"],goal:5},
+                {name:yi?"זמן":"Tense",kinds:["sh","t"],goal:6},
+                {name:yi?"גוף":"Who",kinds:["sh","t","g"],goal:7}];
+  /* a small rotating set of shoroshim on screen at a time, so the jar never floods */
+  const roots=shuffle([...new Set(all.map(w=>w.tags.sh))]);
+  let open=roots.slice(0,3),served=0;
+  const pickWord=st=>{
+    if(++served%10===0&&roots.length>open.length){open.shift();open.push(roots.find(r=>open.indexOf(r)<0));}
+    let pool=all.filter(w=>open.indexOf(w.tags.sh)>=0);
+    if(st>=1)pool=pool.filter(w=>w.tags.t).concat(all.filter(w=>w.tags.t&&open.indexOf(w.tags.sh)<0).slice(0,6));
+    if(st>=2)pool=pool.filter(w=>w.tags.g);
+    if(!pool.length)pool=all;
+    const w=pool[(Math.random()*pool.length)|0];
+    return {type:"word",text:w.text,tags:Object.assign({},w.tags)};
+  };
+  ngMount("drop",box=>createBallDrop2(box,Object.assign({lang:lang,stages:stages,
+    sound:k=>{if(k==="drop")beep(330,.07,"triangle",.06);else if(k==="merge"||k==="good")sGood();
+      else if(k==="combo"||k==="win"){[660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,.12,"triangle",.09),i*60));}
+      else if(k==="bad")sBad();else if(k==="danger")beep(220,.25,"sawtooth",.05);else if(k==="over")beep(392,.3,"triangle",.08);},
+    getBall:st=>{const S=stages[Math.min(st,stages.length-1)];
+      if(Math.random()<.22){const kind=S.kinds[(Math.random()*S.kinds.length)|0];
+        const w=pickWord(st);if(w.tags[kind])return {type:"cat",kind:kind,value:w.tags[kind],label:bd2Label(kind,w.tags[kind])};}
+      return pickWord(st);},
+    getCat:(kind,value)=>({type:"cat",kind:kind,value:value,label:bd2Label(kind,value)}),
+    onMerge:e=>{if(!G||G.over)return;
+      if(e.ok)G.done++;
+      if(e.aimed||!e.ok){const sk=bd2Skill(e.kind,e.ok?e.value:(e.word&&e.word.tags?e.word.tags[e.kind]:e.value));
+        if(sk.length)mark(sk,!!e.ok);arcHit(!!e.ok,box);
+        if(!e.ok&&e.word)rememberMiss({q:e.word.text,right:bd2Label(e.kind,e.word.tags[e.kind]),
+          opts:[bd2Label(e.kind,e.word.tags[e.kind]),bd2Label(e.kind,e.value)]});}},
+    onGameOver:r=>{if(!G||G.over)return;G.score=r.score;
+      setTimeout(()=>{if(G&&!G.over)gameOver("drop",r.score,(r.completed||0)+" ★ · "+tr().gChain+" ×"+(r.bestCombo||0));},1400);}
+  },ngEngineFonts())));
+};}
