@@ -3387,3 +3387,53 @@ button.homeProg:hover{border-color:var(--accent)}
 .homeProg .hpgo{font:800 .85rem var(--f-ui);color:#fff;background:var(--accent);padding:7px 14px;border-radius:99px;white-space:nowrap}
 /* the level card spans the row, above the three practice cards */
 .hostsec .doors>.unit.dlv{grid-column:1/-1}
+
+/* ---------- new games: ליניעס, באַלעך, שורש־זוכער (2026-12-24) ---------- */
+.gcovw.nocov{display:grid;place-items:center;aspect-ratio:16/10;border-radius:calc(var(--r) - 4px)}
+.gcovw.nocov .gi{background:rgba(255,255,255,.18)!important;width:72px;height:72px;border-radius:24px}
+.gcovw.nocov .gi svg{width:40px;height:40px}
+.arcBanner.nocov{background:linear-gradient(145deg,#2E86DE,#8854D0);min-height:120px}
+.ngFlowWrap{display:flex;justify-content:center;margin:10px 0 18px}
+.ngFlow{position:relative;display:grid;grid-template-columns:repeat(var(--c),1fr);width:min(100%,560px);
+  aspect-ratio:1;background:var(--panel);border:2px solid var(--line);border-radius:16px;overflow:hidden;
+  touch-action:none;user-select:none;-webkit-user-select:none}
+.ngFlow[dir],.ngFlow{direction:ltr}
+.ngCell{border:1px solid var(--line);display:grid;place-items:center;position:relative;transition:background .2s}
+.ngLines{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.ngLine{fill:none;stroke-width:.28;stroke-linecap:round;stroke-linejoin:round;opacity:.7;vector-effect:none}
+.ngLine.ok{opacity:.95}
+.ngDot{position:relative;z-index:3;width:92%;height:84%;border-radius:14px;background:var(--panel);
+  border:3px solid var(--muted);display:grid;place-items:center;padding:2px;box-shadow:0 2px 0 var(--line);
+  font-family:var(--f-heb);font-weight:700;font-size:clamp(1rem,4.4vw,1.55rem);line-height:1.1;text-align:center;
+  overflow:hidden;word-break:normal;overflow-wrap:normal}
+.ngDot.ok{box-shadow:0 0 0 3px rgba(255,255,255,.6) inset}
+.ngCell.ngBad .ngDot{animation:ngShake .35s;border-color:#E84855}
+@keyframes ngShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.ngNext{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}
+.ngNextL{font-weight:700;color:var(--muted)}
+.ngPit{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:6px;width:min(100%,520px);margin:0 auto 18px;
+  background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:8px;direction:ltr}
+.ngCol{display:flex;flex-direction:column;gap:5px;border:0;background:rgba(127,127,127,.06);border-radius:12px;
+  padding:4px;cursor:pointer;transition:background .15s}
+.ngCol:hover:not(:disabled){background:rgba(80,70,219,.12)}
+.ngCol:disabled{cursor:not-allowed;background:rgba(232,72,85,.1)}
+.ngSlot{aspect-ratio:1;display:grid;place-items:center}
+.ngBall{width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;padding:4px;text-align:center;
+  background:radial-gradient(circle at 32% 28%,hsl(var(--h) 85% 82%),hsl(var(--h) 70% 58%));color:#111;
+  font-family:var(--f-heb);font-weight:700;font-size:clamp(.85rem,3.6vw,1.25rem);line-height:1.05;
+  box-shadow:inset -3px -4px 0 rgba(0,0,0,.12),0 2px 3px rgba(0,0,0,.15);overflow:hidden;word-break:normal}
+.ngBall.big{width:96px;font-size:1.35rem}
+.ngBall.fall{animation:ngFall .28s ease-in}
+@keyframes ngFall{from{transform:translateY(-140px)}to{transform:none}}
+.ngFind{display:flex;flex-direction:column;align-items:center;gap:12px;margin:10px 0 18px}
+.ngClues{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ngClue{font-family:var(--f-heb);font-size:1.3rem;font-weight:700;padding:6px 14px;border-radius:12px;
+  border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.ngClue.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(80,70,219,.18)}
+.ngClue.done{opacity:.75;border-color:#20BF6B;cursor:default}
+.ngClue.done b{color:var(--root)}
+.ngGrid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:5px;width:min(100%,460px)}
+.ngLetter{aspect-ratio:1;font-family:var(--f-heb);font-size:clamp(1.1rem,4.6vw,1.6rem);font-weight:700;
+  border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;padding:0}
+.ngLetter.sel{border-color:var(--accent);background:rgba(80,70,219,.16)}
+.ngLetter.ngBad{border-color:#E84855;background:rgba(232,72,85,.18);animation:ngShake .35s}
