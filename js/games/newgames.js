@@ -315,3 +315,63 @@ function gameFind(){
   }
   paint();sStart();deal();
 }
+
+/* ---- ChatGPT-built Lines and Shoresh search (2026-12-24) ----
+   When js/games/flow.js / wordfind.js are loaded, these take over from the
+   two games above. They only feed words in and turn answers into mastery. */
+function ngEngineFonts(){
+  const cs=getComputedStyle(document.documentElement);
+  return {hebFont:cs.getPropertyValue("--f-heb")||"serif",uiFont:cs.getPropertyValue("--f-ui")||"system-ui"};
+}
+function ngSound(k){
+  if(k==="good")sGood();else if(k==="bad")sBad();
+  else if(k==="win"){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,"triangle",.09),i*70));}
+  else if(k==="over")beep(392,.3,"triangle",.08);
+}
+function ngMount(key,make){
+  host.appendChild(gameHead(gameName(key)));
+  const box=el("div","ngEngineBox");host.appendChild(box);
+  G={score:0,done:0,arcRight:0,arcTotal:0};
+  const eng=make(box);
+  if(!eng){box.appendChild(el("div","note",tr().sThin));return;}
+  G.destroy=()=>eng.destroy();
+  let was=false;
+  G.tick=setInterval(()=>{if(!G)return;const p=!!G.paused;if(p!==was){was=p;p?eng.pause():eng.resume();}},120);
+  sStart();
+}
+if(typeof gameFlow==="function"){const ngOldFlow=gameFlow;
+gameFlow=function(){
+  if(typeof createFlowGame!=="function")return ngOldFlow();
+  if(makePairs(3).length<3){host.appendChild(gameHead(gameName("flow")));host.appendChild(el("div","note",tr().sThin));return;}
+  ngMount("flow",box=>createFlowGame(box,Object.assign({lang:lang,sound:ngSound,
+    getPairs:k=>makePairs(k),
+    onConnect:(p,ok)=>{if(!G||G.over)return;if(ok)G.done++;mark(p.sk,ok);arcHit(ok,box);
+      if(!ok)rememberMiss({q:p.a,right:p.b,opts:[p.b].concat(makePairs(3).map(x=>x.b).filter(x=>x!==p.b)).slice(0,4)});},
+    onGameOver:r=>{if(!G||G.over)return;G.score=r.score;
+      setTimeout(()=>{if(G&&!G.over)gameOver("flow",r.score,G.done+" "+tr().gPairs+(r.perfect?" · ★ "+r.perfect:""));},1200);}
+  },ngEngineFonts())));
+};}
+if(typeof gameFind==="function"){const ngOldFind=gameFind;
+gameFind=function(){
+  if(typeof createWordFind!=="function")return ngOldFind();
+  /* the shoroshim he is up to: from his journey, or else the shoresh levels */
+  const pool=()=>{
+    const sc=typeof jScope==="function"?jScope():null;let roots=[];
+    if(sc&&sc.length)roots=sc.filter(id=>id.indexOf("r_")===0).map(id=>id.slice(2));
+    if(roots.length<5){const live={};shSel.forEach(i=>SHSETS[i].roots.forEach(r=>live[r]=1));roots=roots.concat(Object.keys(live));}
+    if(roots.length<5)SHSETS.forEach(st=>st.roots.forEach(r=>{if(roots.indexOf(r)<0)roots.push(r);}));
+    return roots.filter(r=>ngRootLetters(r).length===3&&lvxRootWords(r).length);
+  };
+  if(pool().length<4){host.appendChild(gameHead(gameName("find")));host.appendChild(el("div","note",tr().sThin));return;}
+  ngMount("find",box=>createWordFind(box,Object.assign({lang:lang,sound:ngSound,
+    getWords:n=>{const rs=shuffle(pool().slice()),out=[],seen={};
+      for(const r of rs){if(out.length>=n)break;const ans=ngRootLetters(r).join("");if(seen[ans])continue;seen[ans]=1;
+        const ws=lvxRootWords(r),w=ws[(Math.random()*ws.length)|0];
+        out.push({clue:w.t,answer:ans,reveal:w.t+" · "+shTxt(r),sk:SHLEVEL[r]?["r_"+r]:[],w:w,r:r});}
+      return out;},
+    onFind:(it,ok)=>{if(!G||G.over)return;if(ok)G.done++;if(it.sk.length)mark(it.sk,ok);arcHit(ok,box);
+      if(!ok)rememberMiss({q:it.clue,right:shTxt(it.r),opts:shuffle([it.r].concat(optionsFor(it.r,it.w).filter(x=>shTxt(x)!==shTxt(it.r)).slice(0,3))).map(shTxt)});},
+    onGameOver:r=>{if(!G||G.over)return;G.score=r.score;
+      setTimeout(()=>{if(G&&!G.over)gameOver("find",r.score,G.done+" "+ngT("שרשים","shoroshim"));},1200);}
+  },ngEngineFonts())));
+};}

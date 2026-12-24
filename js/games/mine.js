@@ -182,7 +182,8 @@ function viewGames(){
   const best=el("span","arcRecord","⚡ "+(rec&&rec.bestStreak||0)+" "+tr().stBest);hd.appendChild(best);host.appendChild(hd);
   const tp=el("div","chiprow");
   /* same names, same order as the strip across the top */
-  const TOPICS=[["words",tr().tpWords],["shoresh",tr().tpShoresh],["affix",tr().tpAffix],
+  if(["words","shoresh","affix"].indexOf(gTopic)>=0)gTopic="mix";
+  const TOPICS=[["mix",lang==="yi"?"מיין וועג":"My journey"],
                 ["verb",tr().tpVerb],["binyan",tr().tpBin]];
   if(typeof V_TROP!=="undefined")TOPICS.push(["trop",tr().tabs[V_TROP]]);
   TOPICS.forEach(o=>{
@@ -191,7 +192,7 @@ function viewGames(){
     b.onclick=()=>{gTopic=o[0];lsSet("gtopic",o[0]);render();};
     tp.appendChild(b);});
   host.appendChild(tp);
-  const leveled=gTopic!=="verb"&&gTopic!=="affix";
+  const leveled=gTopic!=="verb"&&gTopic!=="affix"&&gTopic!=="mix";
   const panel=el("details","arcScope");panel.open=arcadeLevelsOpen;
   const summary=el("summary");
   summary.appendChild(gameNow((TOPICS.filter(o=>o[0]===gTopic)[0]||TOPICS[0])[1]));
@@ -282,7 +283,8 @@ function gameNow(topic){
   const addLv=(sets,sel)=>{const b=el("b","gnowlv",(sel.length===1?tr().lvl:tr().lvls)+" ");
     const n=el("bdi",null,lvRanges(sets,sel));n.dir="ltr";b.appendChild(n);box.appendChild(b);};
   add(topic);
-  if(gTopic==="words"){
+  if(gTopic==="mix"){add(jFreeItems().length+(lang==="yi"?" זאַכן":" items"));}
+  else if(gTopic==="words"){
     if(gMode==="hard")add(tr().gmHard);
     else if(gMode==="pick")addLv(VSETS,vsSel);
     else addLv(VSETS,VSETS.map((x,i)=>i).slice(0,topLevel()+1));
@@ -305,6 +307,7 @@ function gameNow(topic){
    are left in the file as dead code for the sweep - nothing reaches them. */
 const GFITS={
   /* pasuk came off this list at i27 - it lives in דער פסוק now, not here */
+  mix:    ["sky","mine","clock","match","flow","drop","find"],
   words:  ["sky","mine","catch","clock","match","flow","drop"],
   shoresh:["sky","mine","catch","clock","match","family","flow","drop","find"],
   verb:   ["sky","mine","catch","clock","match","sort"],
@@ -336,7 +339,7 @@ function gameName(g){
            find:(lang==="yi"?"שורש־זוכער":"Shoresh search")})[g]||"";
 }
 function topicName(t){
-  return ({words:tr().tpWords,shoresh:tr().tpShoresh,affix:tr().tpAffix,
+  return ({mix:(lang==="yi"?"מיין וועג":"My journey"),words:tr().tpWords,shoresh:tr().tpShoresh,affix:tr().tpAffix,
            verb:tr().tpVerb,binyan:tr().tpBin,trop:(typeof V_TROP!=="undefined"?tr().tabs[V_TROP]:"")})[t]||"";
 }
 /* what the chosen topic plays with; gives back the items to list, if any */
@@ -387,6 +390,12 @@ function gameScope(){
     host.appendChild(pickRow(lang==="yi"?"וועלכע טיילן?":"Which parts?",
       AGROUPS.map(g=>g.id),AGROUPS.map(g=>lang==="yi"?g.he:g.en),afxPick,
       v=>lsSet("afxpick",v)));return;}
+  if(gTopic==="mix"){
+    const it=jFreeItems(),c={w:0,r:0,a:0};it.forEach(id=>c[lvxKind(id)]++);
+    const yi=lang==="yi";
+    const n=el("div","note",(yi?"אַלץ פון דיין וועג ביז יעצט: ":"Everything from your journey so far: ")+
+      c.w+(yi?" ווערטער":" words")+(c.r?" · "+c.r+(yi?" שרשים":" shoroshim"):"")+(c.a?" · "+c.a+(yi?" תחיליות און סופיות":" prefixes & endings"):""));
+    n.style.marginTop="8px";host.appendChild(n);return;}
   if(gTopic!=="words")return;
 
   const nHard=hardPool().length;

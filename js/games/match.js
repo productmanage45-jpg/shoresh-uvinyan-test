@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- pairs, shared by פאַרבינד and זכרון ---------- */
 function pairMaker(){
-  if(typeof JRN!=="undefined"&&JRN&&JRN.items)return jPairMaker();
+  if(typeof jScope==="function"){const sc=jScope();if(sc&&sc.length)return jPairMaker(sc);}
   if(gTopic==="trop"&&typeof trPairMaker==="function")return trPairMaker();
   if(gTopic==="affix"){
     const pool=AFFIX.filter(a=>!a.nd&&a.ex&&a.ex.length&&afxIn(a));

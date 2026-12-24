@@ -77,7 +77,10 @@ function gPickWord(pool){
   }
   return best||pool[0];
 }
-let gTopic=lsGet("gtopic")||"words";   /* words | shoresh | verb | affix | binyan */
+let gTopic=lsGet("gtopic")||"mix";   /* mix | verb | binyan | trop */
+/* his call, 2026-12-24: words, shoresh and prefixes are not separate games
+   any more - one topic plays everything from his journey so far */
+if(["words","shoresh","affix"].indexOf(gTopic)>=0)gTopic="mix";
 
 /* every word in the program that carries a shoresh */
 const SHKEYS=Object.keys(W).filter(k=>W[k]&&W[k].sh);
@@ -86,7 +89,7 @@ const ALLSH=(function(){const o={};SHKEYS.forEach(k=>o[W[k].sh]=1);return Object
 /* one round, whatever the subject: a question, the right answer, and wrong ones */
 function makeRound(n){
   n=Math.max(3,n||3);
-  if(typeof JRN!=="undefined"&&JRN&&JRN.items){const jr=jRound(n);if(jr)return jr;}
+  if(typeof jScope==="function"){const sc=jScope();if(sc&&sc.length){const jr=jRound(n,sc);if(jr)return jr;}}
   if(gTopic==="trop"&&typeof trGameRound==="function"){const tr0=trGameRound(n);if(tr0)return tr0;}
   if(gTopic==="shoresh"){
     const live={};shSel.forEach(i=>SHSETS[i].roots.forEach(r=>live[r]=1));

@@ -111,7 +111,7 @@ function arcPaint(){
  return arcPaints[pick]&&arcTotal()>=arcPaints[pick][0]?pick:0;
 }
 function arcGrade(id,g,score){
- let target={mine:12,catch:g.goal||10,clockrun:12,match:20,build:10,family:8,sort:g.left||6,sky:9,flow:200,drop:20,find:15}[id]||10;
+ let target={mine:12,catch:g.goal||10,clockrun:12,match:20,build:10,family:8,sort:g.left||6,sky:9,flow:1600,drop:20,find:15}[id]||10;
  const done=id==="family"||id==="build"||id==="drop"||id==="find"?g.done:id==="sort"?Object.keys(g.filled||{}).length:id==="sky"?g.score:score;
  if(id==="sky"&&done===9)return 1+Number(g.stars>=8)+Number(g.stars>=16);
  if(id==="sky")return done>=3?1:0;
