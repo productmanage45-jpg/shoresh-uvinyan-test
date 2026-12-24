@@ -3385,3 +3385,5 @@ body.dzon .wrap{margin-inline-end:min(380px,0px)}
 button.homeProg{width:100%;font:inherit;color:inherit;cursor:pointer;text-align:start}
 button.homeProg:hover{border-color:var(--accent)}
 .homeProg .hpgo{font:800 .85rem var(--f-ui);color:#fff;background:var(--accent);padding:7px 14px;border-radius:99px;white-space:nowrap}
+/* the level card spans the row, above the three practice cards */
+.hostsec .doors>.unit.dlv{grid-column:1/-1}
