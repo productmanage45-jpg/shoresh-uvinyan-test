@@ -3475,3 +3475,8 @@ button.homeProg:hover{border-color:var(--accent)}
 .jMissI{font-family:var(--f-heb);font-size:1.15rem;border:1px solid #E8484566;background:#E848451A;border-radius:9px;padding:3px 10px}
 .jDone .row{flex-wrap:wrap;justify-content:center;gap:8px}
 .pcard .btn.jSkip{background:linear-gradient(145deg,#FF7A45,#D2323C);color:#fff;border-color:#9E1B26;margin-top:8px}
+.homePractice{margin-top:28px;padding-top:18px;border-top:2px dashed var(--line)}
+.homePractice>.doors{margin-bottom:14px}
+.hostsec .homePractice .doors{grid-template-columns:repeat(3,minmax(0,1fr))}
+.homePractice .doors>.unit{grid-column:auto!important}
+.ngEngineBox{width:min(100%,560px);margin:8px auto 18px}.ngEngineBox canvas{outline:none}
