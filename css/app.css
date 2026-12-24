@@ -3482,7 +3482,7 @@ button.homeProg:hover{border-color:var(--accent)}
 .ngEngineBox{width:min(100%,560px);margin:8px auto 18px}.ngEngineBox canvas{outline:none}
 
 /* the three new games (newgames2.js) */
-.n2box{width:min(100%,540px,calc((100svh - 150px)*var(--ratio)));min-width:min(100%,300px);margin:6px auto 18px}
+.n2box{width:min(100%,540px,calc((100svh - 190px)*var(--ratio)));min-width:min(100%,300px);margin:6px auto 18px}
 .n2box canvas,.n2box canvas:focus,.n2box canvas:focus-visible{outline:none!important;box-shadow:none!important}
 .n2lvl{display:flex;justify-content:center;align-items:center;gap:8px;margin:4px auto;font-weight:700}
 .n2lvl select{font:inherit;padding:4px 10px;border-radius:12px}
