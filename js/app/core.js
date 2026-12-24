@@ -118,6 +118,7 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
   a.unl=a.unl||{}; Object.keys(b.unl||{}).forEach(k=>{a.unl[k]=Math.max(+a.unl[k]||0,+b.unl[k]||0);});
   if(!(a.tlv&&Object.keys(a.tlv).length)&&b.tlv)a.tlv=b.tlv;
   if(!a.pin&&b.pin)a.pin=b.pin;
+  if(b.lvx&&(!a.lvx||(+b.lvx.at||0)>(+a.lvx.at||0)))a.lvx=b.lvx;
   if(!a.placed&&b.placed)a.placed=b.placed;
   a.pln=Math.max(a.pln||0,b.pln||0);
   if(!a.plskip&&b.plskip)a.plskip=b.plskip;
@@ -132,7 +133,9 @@ function mergeRec(a,b){ /* two records of the same boy -> one */
    state to a learner, add it here (with its empty value); checkSaveKeys()
    warns in the console about anything left out. */
 const SAVE_KEYS={name:"",skills:{},pts:0,streak:0,bestStreak:0,best:{},md:{},hw:{},fp:{},
-  pin:"",tlv:{},unl:{},placed:"",pln:0,plskip:"",park:{},cst:{},skin:""};
+  pin:"",tlv:{},unl:{},placed:"",pln:0,plskip:"",park:{},cst:{},skin:"",
+  /* My levels (js/app/levels.js): the level he is on, and what he carried up */
+  lvx:{}};
 /* on a learner but deliberately never saved */
 const LOCAL_KEYS={id:1,guest:1,updated:1};
 function pickSaved(r){

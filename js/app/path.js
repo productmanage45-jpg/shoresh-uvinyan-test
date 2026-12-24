@@ -8,6 +8,8 @@
 let pathSec=null;          /* which section the path screen shows */
 let pathFrom=null;         /* the section a lesson was opened from, for the way back */
 const PATHS={
+  levels:{v:0,he:"מיינע לעוועלס",en:"My levels",mixed:true,sets:()=>lvxBuild(),ids:st=>st.items,
+    state:i=>lvxState(i),cap:()=>lvxSt().at,start:i=>lvxPrep(i)},
   words:{v:1,he:"ווערטער",en:"Words",sets:()=>VSETS,ids:st=>st.words.map(w=>"w_"+w.k),
     start:i=>{view=1;vwMode="quiz";vwReview=false;vsSel=[i];buildMq(true);return mq&&mq.length;}},
   shoresh:{v:2,he:"שרשים",en:"Shoroshim",sets:()=>SHSETS,ids:st=>st.roots.map(r=>"r_"+r),
@@ -27,7 +29,7 @@ function openPath(sec){pathSec=sec;atHome=false;fromHome=true;subView="path";les
 function pathStart(sec,i){
   const P=PATHS[sec];if(!P)return;
   atHome=false;fromHome=true;subView=null;pathFrom=sec;
-  const ok=P.start(i);lessonOn=!!ok;render();
+  const ok=P.start(i);lessonOn=!!ok;if(!ok)subView=null;render();
   try{window.scrollTo({top:0});}catch(e){}
 }
 /* the way back out of a lesson that the path opened */
@@ -42,6 +44,7 @@ function pathColor(v){
   return c;
 }
 function pathLevelState(P,sets,i){
+  if(P.state)return P.state(i);
   const ids=P.ids(sets[i])||[];
   const m=ids.filter(id=>rec&&rec.skills[id]&&rec.skills[id].m).length;
   return {n:ids.length,m:m,done:ids.length>0&&m===ids.length};
@@ -49,10 +52,13 @@ function pathLevelState(P,sets,i){
 function viewPath(){
   const P=PATHS[pathSec];if(!P||!rec){subView=null;atHome=true;viewHome();return;}
   const yi=lang==="yi",sets=P.sets();
-  const cap=unlockedUpTo(sets,P.ids);
+  if(P.mixed)lvxCheck();
+  const cap=P.cap?Math.min(P.cap(),sets.length-1):unlockedUpTo(sets,P.ids);
   const st=sets.map((s,i)=>pathLevelState(P,sets,i));
   /* the one he is on: the first open level not yet done */
-  let cur=-1;for(let i=0;i<=Math.min(cap,sets.length-1);i++)if(!st[i].done){cur=i;break;}
+  let cur=-1;
+  if(P.mixed)cur=cap;
+  else for(let i=0;i<=Math.min(cap,sets.length-1);i++)if(!st[i].done){cur=i;break;}
   const nDone=st.filter(x=>x.done).length;
   const c=pathColor(P.v),col="rgb("+c.join(",")+")";
   const wrap=el("div","pathView");wrap.style.setProperty("--pc",col);
@@ -72,7 +78,7 @@ function viewPath(){
 
   const body=el("div","pathBody");
   const road=el("div","pathRoad");
-  const UNIT=5,SW=[0,1,1.4,1,0,-1,-1.4,-1];
+  const UNIT=P.mixed?3:5,SW=[0,1,1.4,1,0,-1,-1.4,-1];
   let curNode=null;
   sets.forEach((s,i)=>{
     if(i%UNIT===0){
@@ -115,6 +121,27 @@ function viewPath(){
   if(cur>=0){const go=el("button","btn pgo",(yi?"לעוועל ":"Level ")+sets[cur].n+" · "+(yi?"הויב אָן":"Start"));go.type="button";
     go.onclick=()=>pathStart(pathSec,cur);sc.appendChild(go);}
   side.appendChild(sc);
+  /* My levels: what is in HIS level - the level's own things, and what he
+     carried up from the one before */
+  if(P.mixed&&cur>=0){
+    const ic=el("div","pcard");
+    ic.appendChild(el("div","pcardT",(yi?"אין לעוועל ":"In level ")+sets[cur].n));
+    const own=sets[cur].items,carry=lvxSt().carry||[];
+    const list=el("div","lxlist");
+    lvxItems(cur).forEach(id=>{const r=el("div","lxit"+(lvxM(id)?" ok":""));
+      r.appendChild(el("span","lxk k"+lvxKind(id),lvxKind(id)==="w"?(yi?"וואָרט":"word"):lvxKind(id)==="r"?(yi?"שורש":"shoresh"):(yi?"שטיקל":"piece")));
+      const t=el("span","lxt",lvxName(id));t.dir="rtl";r.appendChild(t);
+      if(own.indexOf(id)<0)r.appendChild(el("span","lxcar",yi?"פון פריער":"carried"));
+      if(lvxM(id))r.appendChild(el("span","lxck","✓"));
+      list.appendChild(r);});
+    ic.appendChild(list);
+    ic.appendChild(el("div","pcardS",yi?"ביי 75% גייסטו ווייטער; וואָס בלייבט גייט מיט.":"At 75% you move up; what is left comes along."));
+    side.appendChild(ic);
+  }
+  if(P.mixed){body.appendChild(side);wrap.appendChild(body);host.appendChild(wrap);
+    if(curNode)setTimeout(()=>{try{const r=curNode.getBoundingClientRect();
+      if(r.top>window.innerHeight*.7)window.scrollTo({top:window.scrollY+r.top-window.innerHeight*.4,behavior:"smooth"});}catch(e){}},60);
+    return;}
   const oc=el("div","pcard");
   oc.appendChild(el("div","pcardT",yi?"נאָך וועגן":"More ways in"));
   const lk=(t,fn)=>{const a=el("button","plink",t);a.type="button";a.onclick=fn;oc.appendChild(a);};

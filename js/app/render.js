@@ -486,6 +486,7 @@ function render_(){
   document.body.classList.toggle("placing",plForce&&subView==="place");
   if(subView==="place")viewPlacement();
   else if(subView==="path"&&rec)viewPath();
+  else if(subView==="lvx"&&rec)viewLvLesson();
   else if(subView==="badges"&&rec)viewBadges();
   else if(subView==="report"&&rec)viewReport();
   else if(atHome&&rec)viewHome();
@@ -590,6 +591,7 @@ function lessonInfo(){
   /* "done" keeps the lesson shell up for the finishing screen, so the last
      thing he sees is the medal and not the pickers coming back */
   const at=(i,n,ok)=>({on:!!(ok&&n&&i<n),done:!!(ok&&n&&i>=n),i:Math.min(i,n),n:n});
+  if(subView==="lvx")return at(lxIdx,lxQ?lxQ.length:0,!!lxQ);
   if(subView)return {on:false};   /* the placement check has its own screen */
   if(atHome)return {on:false};
   if(view===1&&vwMode==="quiz")return at(mIdx,mq?mq.length:0,!!mq);

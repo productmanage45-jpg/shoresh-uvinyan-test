@@ -1053,14 +1053,16 @@ function viewHome(){
   if((renAsk||delAsk)&&rec&&!rec.guest)host.appendChild(learnerBar());
 
   /* a small progress bar in front - not the main thing */
-  if(rec&&typeof PATHS!=="undefined"){
-    let tot=0,dn=0;
-    Object.keys(PATHS).forEach(k=>{const P=PATHS[k],sets=P.sets();
-      sets.forEach((s,i)=>{tot++;if(pathLevelState(P,sets,i).done)dn++;});});
-    const pg=el("div","homeProg");
-    pg.appendChild(el("span","hpl",yi?"מיין גאַנצער פאָרשריט":"My progress"));
-    const bar=el("span","hpbar"),f=el("i");f.style.width=(tot?Math.round(100*dn/tot):0)+"%";bar.appendChild(f);pg.appendChild(bar);
-    pg.appendChild(el("span","hpn",dn+" / "+tot+(yi?" לעוועלס":" levels")));
+  /* My levels - the one ladder that mixes the skills (js/app/levels.js) */
+  if(rec&&typeof lvxBuild==="function"){
+    lvxCheck();
+    const L=lvxBuild(),at=Math.min(lvxSt().at,L.length-1),s=lvxState(at);
+    const pg=el("button","homeProg");pg.type="button";
+    pg.appendChild(el("span","hpl",(yi?"מיין לעוועל ":"My level ")+(at+1)));
+    const bar=el("span","hpbar"),f=el("i");f.style.width=(s.n?Math.round(100*s.m/s.n):0)+"%";bar.appendChild(f);pg.appendChild(bar);
+    pg.appendChild(el("span","hpn",s.m+" / "+s.n+(yi?" געקענט":" mastered")));
+    pg.appendChild(el("span","hpgo",yi?"גיי ווייטער":"Continue"));
+    pg.onclick=()=>openPath("levels");
     host.appendChild(pg);
   }
   const g=el("div","doors");
