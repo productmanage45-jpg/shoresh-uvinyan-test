@@ -61,6 +61,7 @@ function arcadeResult(key,score,note){
  const old=G||{},yi=lang==="yi",sky=key==="sky";
  const previous=gBest(key),record=gSaveBest(key,score);
  const before=arcTotal(),rating=arcGrade(key,old,score);
+ if(typeof JRN!=="undefined"&&JRN&&JRN.kind==="level")jFinishLevel(rating);
  gSaveBest("stars_"+key,rating);
  const unlocked=arcPaints.find(x=>x[0]>before&&x[0]<=arcTotal());
  const high=Math.max(previous,score);
@@ -88,6 +89,7 @@ function arcadeResult(key,score,note){
  stats.appendChild(facts);
  const buttons=el("div","arcButtons"),again=el("button","btn",tr().gAgain),back=el("button","btn ghost",tr().gBack);
  again.onclick=()=>{gStop();sStart();render();};back.onclick=()=>{gStop();gSel=gStage=null;render();};
+ if(typeof JRN!=="undefined"&&JRN){back.textContent=arcText("צוריק צום וועג","Back to the map");back.onclick=()=>{gStop();gSel=gStage=null;jBack();};}
  buttons.append(again,back);stats.appendChild(buttons);secondChance(old.misses,stats);box.append(banner,stats);host.appendChild(box);
  window.scrollTo({top:0});
  if(record||rating===3){sWin();confetti(55);}else{beep(392,.23,"triangle",.09);setTimeout(()=>beep(523,.29,"triangle",.09),105);}

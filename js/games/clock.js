@@ -162,7 +162,9 @@ function gameHead(title){
      goes there. It names the room it actually returns to. */
   const back=el("button","btn ghost",gSel==="pasuk"?tr().gBackP:tr().gBack);
   back.type="button";
+  if(typeof JRN!=="undefined"&&JRN)back.textContent=arcText("צוריק צום וועג","Back to the map");
   back.onclick=()=>{gStop();
+    if(typeof JRN!=="undefined"&&JRN){gSel=null;gStage=null;jBack();return;}
     /* from inside a staged game, step back to the stage list rather than all
        the way out - he is usually going to try another stage */
     if(gSel==="catch"&&gStage!==null&&cstHasLadder()){gStage=null;render();return;}

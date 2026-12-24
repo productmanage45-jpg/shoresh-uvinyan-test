@@ -168,106 +168,48 @@ function gameFlow(){
 }
 
 /* ======================= באַלעך (ball drop) ======================= */
+/* The game itself is js/games/balldrop.js (made with ChatGPT). This feeds it
+   pairs from the boy's own levels and turns its merges into mastery: a merge
+   from the ball he just aimed is a right answer; dropping far from a partner
+   that was sitting right there is a wrong one. Bumps and chains score but do
+   not count either way - he did not choose them. */
 function gameDrop(){
   host.appendChild(gameHead(gameName("drop")));
   if(makePairs(4).length<4){host.appendChild(el("div","note",tr().sThin));return;}
-  const COLS=5,ROWS=7,GOAL=20;
-  const hud=el("div","hud");
-  const pScore=el("span","pill"),pGoal=el("span","pill"),pBest=el("span","pill",tr().gBest+": "+gBest("drop"));
-  const chain=el("span","chain");chain.hidden=true;
-  hud.append(pScore,pGoal,chain,pBest);host.appendChild(hud);
-  host.appendChild(el("div","note",ngT("קלאַפּ אויף אַ זייל. לאָז דעם באַל פאַלן לעבן זיין פאָר, און ביידע פאַרשווינדן.",
-    "Tap a column. Drop the ball next to its partner and both vanish.")));
-  const next=el("div","ngNext");host.appendChild(next);
-  const pit=el("div","ngPit");pit.style.setProperty("--c",COLS);host.appendChild(pit);
-  G={score:0,done:0,run:0,best:0,drops:0,grid:[],cur:null,busy:false,arcRight:0,arcTotal:0};
-  for(let c=0;c<COLS;c++)G.grid.push([]);          /* each column, bottom first */
-  const pool=[];                                   /* pairs still in play */
-  const paint=()=>{pScore.innerHTML="<b>"+G.score+"</b> "+ngT("פונקטן","points");
-    pGoal.textContent=G.done+" / "+GOAL;pGoal.dir="ltr";
-    chain.hidden=G.run<2;chain.textContent="×"+G.run;};
-  const onBoard=()=>{const o=[];G.grid.forEach(col=>col.forEach(b=>o.push(b)));return o;};
-  function newBall(){
-    const here=onBoard();
-    /* singles on the board whose partner has not come yet */
-    const waiting=here.filter(b=>!here.some(x=>x!==b&&x.pid===b.pid));
-    const pPartner=Math.max(.38,.62-G.drops*.008);
-    if(waiting.length&&Math.random()<pPartner){
-      const b=waiting[(Math.random()*waiting.length)|0];
-      return {pid:b.pid,side:b.side==="a"?"b":"a",p:b.p};}
-    const used={};here.forEach(b=>{used[b.p.a]=1;used[b.p.b]=1;});
-    const fresh=makePairs(6).filter(p=>!used[p.a]&&!used[p.b]&&
-      !here.some(b=>sayParts(b.side==="a"?b.p.b:b.p.a).some(x=>sayParts(p.b).indexOf(x)>=0)));
-    const p=fresh.length?fresh[0]:makePairs(1)[0];
-    const pid=pool.length;pool.push(p);
-    return {pid:pid,side:Math.random()<.5?"a":"b",p:p};
-  }
-  const txt=b=>b.side==="a"?b.p.a:b.p.b;
-  function ballEl(b,cls){const d=el("div","ngBall"+(cls?" "+cls:""));
-    const t=el("span");ngLbl(t,txt(b));d.appendChild(t);
-    d.style.setProperty("--h",(b.pid*67)%360);return d;}
-  function draw(fresh){
-    next.innerHTML="";next.appendChild(el("span","ngNextL",ngT("דער קומענדיגער:","Next:")));
-    if(G.cur)next.appendChild(ballEl(G.cur,"big"));
-    pit.innerHTML="";
-    for(let c=0;c<COLS;c++){
-      const col=el("button","ngCol");col.type="button";
-      col.setAttribute("aria-label",String(c+1));
-      for(let r=ROWS-1;r>=0;r--){
-        const b=G.grid[c][r];const s=el("div","ngSlot");
-        if(b)s.appendChild(ballEl(b,b===fresh?"fall":""));
-        col.appendChild(s);}
-      if(G.grid[c].length>=ROWS)col.disabled=true;
-      col.onclick=()=>drop(c);
-      pit.appendChild(col);}
-  }
-  const nbrs=(c,r)=>[[c-1,r],[c+1,r],[c,r-1],[c,r+1]].filter(([x,y])=>x>=0&&x<COLS&&y>=0&&G.grid[x][y]);
-  function findPartner(b){
-    for(let c=0;c<COLS;c++)for(let r=0;r<G.grid[c].length;r++){
-      const x=G.grid[c][r];if(x!==b&&x.pid===b.pid)return [c,r];}
-    return null;
-  }
-  function reachable(pc,pr){
-    /* could he have landed right beside the partner this turn? */
-    for(let c=0;c<COLS;c++){const r=G.grid[c].length;if(r>=ROWS)continue;
-      if((Math.abs(c-pc)===1&&r===pr)||(c===pc&&r===pr+1))return true;}
-    return false;
-  }
-  function drop(c){
-    if(G.over||G.paused||G.busy||!G.cur)return;
-    if(G.grid[c].length>=ROWS)return;
-    const b=G.cur,part=findPartner(b),couldHave=part?reachable(part[0],part[1]):false;
-    const r=G.grid[c].length;G.grid[c].push(b);G.drops++;G.cur=null;
-    const hit=nbrs(c,r).find(([x,y])=>G.grid[x][y].pid===b.pid);
-    draw(b);
-    if(hit){
-      mark(b.p.sk,true);arcHit(true,pit);
-      G.run++;G.best=Math.max(G.best,G.run);G.busy=true;
-      setTimeout(()=>{
-        G.grid[c].splice(G.grid[c].indexOf(b),1);
-        const [hx,hy]=hit;G.grid[hx].splice(hy,1);
-        G.done++;G.score+=10*Math.min(G.run,5);sGood();paint();
-        if(G.done>=GOAL){G.busy=false;arcadeBurst(pit,26);
-          gameOver("drop",G.score,G.done+" "+tr().gPairs+" · "+tr().gChain+" ×"+G.best);return;}
-        G.busy=false;G.cur=newBall();draw();
-      },380);
-      return;
-    }
-    if(part&&couldHave){
-      /* the partner was there and he could have reached it - that is a miss */
-      mark(b.p.sk,false);arcHit(false,pit);
-      rememberMiss({q:txt(b),right:b.side==="a"?b.p.b:b.p.a,
-        opts:[...new Set(onBoard().filter(x=>x!==b).map(x=>txt(x)).concat([b.side==="a"?b.p.b:b.p.a]))].slice(0,4)});
-      G.run=0;sBad();
-    }else beep(330,.08,"triangle",.05);
-    paint();
-    if(G.grid.every(col=>col.length>=ROWS)){
-      gameOver("drop",G.score,G.done+" "+tr().gPairs+" · "+tr().gChain+" ×"+G.best);return;}
-    G.cur=newBall();draw();
-  }
-  /* start with a few singles on the floor so the first drop can match */
-  for(let i=0;i<4;i++){const b=newBall();G.grid[(Math.random()*COLS)|0].push(b);}
-  G.cur=newBall();paint();sStart();draw();
+  const box=el("div","ngDropBox");host.appendChild(box);
+  G={score:0,done:0,arcRight:0,arcTotal:0,best:0};
+  const out={};                        /* texts of pairs now in the jar */
+  let sinceReset=0;
+  const getPair=()=>{
+    for(let t=0;t<40;t++){
+      const p=makePairs(1)[0];if(!p)return null;
+      if(out[p.a]||out[p.b])continue;
+      const cl=Object.keys(out).some(k=>sayParts(k).some(x=>sayParts(p.b).indexOf(x)>=0));
+      if(cl)continue;
+      out[p.a]=1;out[p.b]=1;return p;}
+    return null;};
+  const heb=getComputedStyle(document.documentElement).getPropertyValue("--f-heb")||"serif";
+  const ui=getComputedStyle(document.documentElement).getPropertyValue("--f-ui")||"system-ui";
+  const eng=createBallDrop(box,{
+    lang:lang,hebFont:heb,uiFont:ui,getPair:getPair,
+    sound:k=>{if(k==="drop")beep(330,.07,"triangle",.06);
+      else if(k==="merge")sGood();
+      else if(k==="combo"){[660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,.12,"triangle",.09),i*60));}
+      else if(k==="danger")beep(220,.25,"sawtooth",.05);
+      else if(k==="over")beep(392,.3,"triangle",.08);},
+    onMerge:(p,aimed)=>{delete out[p.a];delete out[p.b];
+      if(!G||G.over)return;G.done++;
+      if(aimed){mark(p.sk,true);arcHit(true,box);}},
+    onMiss:p=>{if(!G||G.over)return;mark(p.sk,false);arcHit(false,box);
+      rememberMiss({q:p.a,right:p.b,opts:[p.b].concat(shuffle(Object.keys(out).filter(k=>k!==p.a&&k!==p.b)).slice(0,3))});},
+    onGameOver:r=>{if(!G||G.over)return;G.score=r.score;G.best=r.bestCombo;
+      setTimeout(()=>{if(G&&!G.over)gameOver("drop",r.score,r.merges+" "+tr().gPairs+" · "+tr().gChain+" ×"+r.bestCombo);},1400);}
+  });
+  G.destroy=()=>eng.destroy();
+  /* the arcade's pause button and tab-hiding set G.paused; follow it */
+  let was=false;
+  G.tick=setInterval(()=>{if(!G)return;const p=!!G.paused;if(p!==was){was=p;p?eng.pause():eng.resume();}},120);
+  sStart();
 }
 
 /* ======================= שורש־זוכער (word find) ======================= */

@@ -177,6 +177,7 @@ function viewGames(){
      the game is never running in two rooms at once. */
   if(gSel==="pasuk")return (gSel=null,viewGames());
   gStop();
+  if(typeof JRN!=="undefined")JRN=null;   /* the shelf is not part of the journey */
   const hd=el("div","arcHeading");hd.appendChild(el("h1",null,tr().tabs[5]));
   const best=el("span","arcRecord","⚡ "+(rec&&rec.bestStreak||0)+" "+tr().stBest);hd.appendChild(best);host.appendChild(hd);
   const tp=el("div","chiprow");

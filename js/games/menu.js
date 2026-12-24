@@ -86,6 +86,7 @@ const ALLSH=(function(){const o={};SHKEYS.forEach(k=>o[W[k].sh]=1);return Object
 /* one round, whatever the subject: a question, the right answer, and wrong ones */
 function makeRound(n){
   n=Math.max(3,n||3);
+  if(typeof JRN!=="undefined"&&JRN&&JRN.items){const jr=jRound(n);if(jr)return jr;}
   if(gTopic==="trop"&&typeof trGameRound==="function"){const tr0=trGameRound(n);if(tr0)return tr0;}
   if(gTopic==="shoresh"){
     const live={};shSel.forEach(i=>SHSETS[i].roots.forEach(r=>live[r]=1));
@@ -358,6 +359,7 @@ function gRound(){const r=makeRound(3);return {w:{t:r.q,k:""},right:r.right,opts
 function gStop(){
   if(!G)return;
   if(G.dismiss)G.dismiss();
+  if(G.destroy){try{G.destroy();}catch(e){} G.destroy=null;}
   /* a staged game narrowed his own level selection; put it back exactly once,
      here, because gStop is the one place both the back button and gameOver
      pass through */
