@@ -3437,3 +3437,41 @@ button.homeProg:hover{border-color:var(--accent)}
   border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;padding:0}
 .ngLetter.sel{border-color:var(--accent);background:rgba(80,70,219,.16)}
 .ngLetter.ngBad{border-color:#E84855;background:rgba(232,72,85,.18);animation:ngShake .35s}
+.ngDropBox{width:min(100%,520px);margin:8px auto 18px}
+.ngDropBox canvas{outline:none}
+
+/* ---------- My journey (2026-12-24) ---------- */
+.jView .pnode{position:relative}
+.jStars{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);display:flex;gap:1px;font-size:.95rem;line-height:1;direction:ltr}
+.jStars i{font-style:normal;color:#CFC9E6;text-shadow:0 1px 0 #fff}
+.jStars i.on{color:#FFC21A;text-shadow:0 1px 0 #B07D00}
+.jView .pathRow{margin-bottom:10px}
+.jUnit.lock{opacity:.55}
+.jUnit.done b::after{content:" ✓";color:var(--root)}
+.pnode.jBoss{width:96px;height:96px;background:linear-gradient(145deg,#FF7A45,#D2323C);border-color:#9E1B26;box-shadow:0 7px 0 #9E1B26}
+.pnode.jBoss svg{width:46px;height:46px;fill:#FFE38A}
+.pnode.jBoss.done{background:linear-gradient(145deg,#FFD34D,#F2A100);border-color:#B07D00;box-shadow:0 7px 0 #B07D00}
+.pnode.jBoss.lock{background:#CFC9E6;border-color:#A9A2C8;box-shadow:0 7px 0 #A9A2C8}
+.pnode.jBoss.lock svg{fill:#fff}
+.jBossName{font-weight:800;color:#D2323C}
+.jKnow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.jk{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;align-items:baseline;gap:6px}
+.jk b{font-size:1.4rem}
+.jk.kw b{color:#4F6EE8}.jk.ks b{color:#0E9E6E}.jk.kp b{color:#E8622B}.jk.ke b{color:#7C4DD4}
+.jIntro{text-align:center;max-width:560px;margin:18px auto;padding:26px 22px}
+.jNew{display:inline-block;background:linear-gradient(145deg,#FFB03A,#E0553B);color:#fff;font-weight:800;border-radius:99px;padding:4px 14px;font-size:.9rem;letter-spacing:.03em}
+.jIntro h2{font-family:var(--f-disp);font-size:2rem;margin:12px 0 6px}
+.jIntro p{font-size:1.08rem;line-height:1.55;color:var(--ink)}
+.jEx{display:flex;flex-direction:column;gap:8px;margin:16px 0 20px}
+.jExRow{display:flex;align-items:center;justify-content:space-between;gap:12px;border:2px solid var(--line);border-radius:14px;padding:10px 16px;background:var(--panel)}
+.jExRow b{font-family:var(--f-heb);font-size:1.6rem}
+.jExRow span{font-size:1.05rem;color:var(--muted)}
+.jExRow .jRoot{font-family:var(--f-heb);font-size:1.4rem;font-weight:800;color:var(--root)}
+.jBigStars{display:flex;justify-content:center;gap:10px;font-size:3rem;margin:6px 0;direction:ltr}
+.jBigStars i{font-style:normal;color:#DDD8EF;animation:jStarIn .45s both}
+.jBigStars i.on{color:#FFC21A;text-shadow:0 3px 0 #B07D00}
+@keyframes jStarIn{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+.jMiss{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.jMissI{font-family:var(--f-heb);font-size:1.15rem;border:1px solid #E8484566;background:#E848451A;border-radius:9px;padding:3px 10px}
+.jDone .row{flex-wrap:wrap;justify-content:center;gap:8px}
+.pcard .btn.jSkip{background:linear-gradient(145deg,#FF7A45,#D2323C);color:#fff;border-color:#9E1B26;margin-top:8px}
