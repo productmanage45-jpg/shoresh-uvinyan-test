@@ -1159,7 +1159,14 @@ function viewHome(){
     kg.type="button";kg.onclick=next.fn;host.appendChild(kg);
   }
   host.appendChild(g);
-  host.appendChild(homePaths());
+  /* My journey is the main thing (his call, 2026-12-24): the single-skill
+     cards - My words, My shoroshim, My prefixes & endings - and the paths go
+     all the way to the bottom of the page, under everything else. */
+  const practice=el("div","homePractice");
+  const ph=el("div","hpHead");ph.appendChild(el("h2",null,yi?"איבן איין זאַך":"Practice one skill"));practice.appendChild(ph);
+  const g2=el("div","doors");
+  Array.prototype.slice.call(g.querySelectorAll(".unit.dw,.unit.d4,.unit.d5")).forEach(n=>g2.appendChild(n));
+  practice.appendChild(g2);practice.appendChild(homePaths());
   if(typeof dzHome==="function")setTimeout(dzHome,0);
   if(rec&&!rec.guest&&!FX.hero){
     const totals=allWords().reduce((n,w)=>{
@@ -1210,6 +1217,7 @@ function viewHome(){
       hint.appendChild(exit);host.appendChild(hint);
     }
   }
+  host.appendChild(practice);
 }
 /* Hebrew inside an English sentence: each run goes in its own <bdi> so the
    surrounding punctuation stays where it was typed */

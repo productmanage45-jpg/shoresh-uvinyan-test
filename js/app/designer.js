@@ -98,7 +98,7 @@ function dzOrd(list,saved){const keys=list.map(x=>x[0]);
   return o;}
 function dzHome(){
   const H=DZ.home||{};
-  const tag={doors:host.querySelector(".doors"),paths:host.querySelector(".homePaths"),
+  const tag={doors:host.querySelector(":scope>.doors"),paths:host.querySelector(":scope>.homePaths"),
     summary:host.querySelector(".wordSummary"),medals:host.querySelector(".mcase")};
   const ord=dzOrd(DZ_HOME,H.order),hide=H.hide||[];
   let anchor=tag.doors||tag.paths;if(!anchor)return;

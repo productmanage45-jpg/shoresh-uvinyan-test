@@ -77,18 +77,29 @@ function jStageItems(si){
 }
 
 /* ---- feeding the games: pairs and rounds from the journey's items ---- */
-function jPick(){
-  const it=JRN.items;
+/* the games tab's one topic: everything he has met on his journey so far */
+function jFreeItems(){
+  const at=Math.max(1,lvxSt().at),o=[];
+  for(let k=0;k<=at&&k<lvxBuild().length;k++)lvxItems(k).forEach(id=>{if(o.indexOf(id)<0)o.push(id);});
+  return o;
+}
+function jScope(){
+  if(JRN&&JRN.items)return JRN.items;
+  if(typeof gTopic!=="undefined"&&gTopic==="mix")return jFreeItems();
+  return null;
+}
+function jPick(items){
+  const it=items||JRN.items;
   /* things he has not mastered come up three times as often */
   let best=null,bk=-1;
   it.forEach(id=>{const w=lvxM(id)?1:3,k=Math.pow(Math.random(),1/w);if(k>bk){bk=k;best=id;}});
   return best;
 }
-function jPairMaker(){
+function jPairMaker(items){
   const yi=lang==="yi";
   return ()=>{
     for(let t=0;t<12;t++){
-      const id=jPick();if(!id)return null;const kind=lvxKind(id);
+      const id=jPick(items);if(!id)return null;const kind=lvxKind(id);
       if(kind==="w"){const w=lvxWord(id.slice(2));if(w&&teitch(w))return {a:w.t,b:teitch(w),w:w,sk:[id]};}
       else if(kind==="r"){const ws=lvxRootWords(id.slice(2));if(ws.length){const w=ws[(Math.random()*ws.length)|0];
         return {a:w.t,b:shTxt(id.slice(2)),w:w,sk:[id]};}}
@@ -98,9 +109,9 @@ function jPairMaker(){
     }
     return null;};
 }
-function jRound(n){
+function jRound(n,items){
   for(let t=0;t<10;t++){
-    const id=jPick();if(!id)return null;
+    const id=jPick(items);if(!id)return null;
     const q=lvxQuestion(id);if(!q)continue;
     const right=q.opts.filter(o=>o.ok)[0];if(!right)continue;
     const wrong=q.opts.filter(o=>!o.ok).slice(0,Math.max(1,(n||4)-1));
