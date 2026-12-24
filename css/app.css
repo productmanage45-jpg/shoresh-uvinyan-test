@@ -3365,3 +3365,23 @@ body.dzon .wrap{margin-inline-end:min(380px,0px)}
 .hostsec .doors>.unit.d2 .tileArt{position:absolute;inset-inline-start:22px;top:20px;margin:0}
 .hostsec .doors>.unit.d2 .tileArrow{top:50%;transform:translateY(-50%)}
 .hostsec .doors>.unit.dpl{order:-0}
+
+/* ---------- My levels (mixed skills), 2026-12-24 ---------- */
+.lxlist{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+.lxit{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.lxit.ok{border-color:var(--good);background:var(--good-bg)}
+.lxk{font:700 .7rem var(--f-ui);padding:2px 7px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.lxk.kr{background:var(--root-bg);color:var(--root)}.lxk.ka{background:var(--shimush-bg);color:var(--shimush)}
+.lxt{flex:1;font-family:var(--f-heb);font-size:1.12rem;text-align:start}
+.lxcar{font:600 .7rem var(--f-ui);color:var(--muted)}
+.lxck{color:var(--good);font-weight:800}
+.lxcard .lxtag{display:inline-block;margin-bottom:6px;font:800 .75rem var(--f-ui);padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.lxcard .lxtag.kr{background:var(--root-bg);color:var(--root)}.lxcard .lxtag.ka{background:var(--shimush-bg);color:var(--shimush)}
+.lxdone{text-align:center;padding:30px 20px}
+.lxdone .lxbig{font:800 3rem var(--f-ui);color:var(--accent)}
+.lxdone .lxmsg{font:700 1.25rem var(--f-ui);margin:10px 0}
+.lxdone .lxsub{color:var(--muted);margin-bottom:18px}
+.lxdone .row{justify-content:center;gap:10px;display:flex;flex-wrap:wrap}
+button.homeProg{width:100%;font:inherit;color:inherit;cursor:pointer;text-align:start}
+button.homeProg:hover{border-color:var(--accent)}
+.homeProg .hpgo{font:800 .85rem var(--f-ui);color:#fff;background:var(--accent);padding:7px 14px;border-radius:99px;white-space:nowrap}
