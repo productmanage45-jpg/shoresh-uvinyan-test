@@ -71,7 +71,7 @@ function arcadeResult(key,score,note){
  const banner=el("div","arcBanner");
  if(sky){banner.append(skyScene(),skyCraft());}
  else if(["flow","drop","find"].indexOf(key)>=0){banner.classList.add("nocov");}
- else {const im=el("img");im.src=ART+"cover_"+(key==="clockrun"?"clock":key)+".webp";im.alt="";banner.appendChild(im);}
+ else {const im=el("img");im.src=N2[key]?"newgames/img/world/"+N2[key].cover+".webp":ART+"cover_"+(key==="clockrun"?"clock":key)+".webp";im.alt="";banner.appendChild(im);}
  const stats=el("div","arcStats");
  const stars=el("div","arcStars");stars.setAttribute("aria-label",rating+"/3");
  for(let i=0;i<3;i++){let s=el("span",i<rating?"earned":"empty");s.innerHTML=skyStar();s.style.animationDelay=i*.13+"s";stars.appendChild(s);}
@@ -79,7 +79,7 @@ function arcadeResult(key,score,note){
  const title=el("h2",null,record?tr().gNewBest:rating===3?arcText("אויסגעצייכנט!","Excellent!"):arcText("דיין רעזולטאַט","Your score"));
  stats.appendChild(title);
  const scoreLine=el("div","arcTotal",String(score));
- scoreLine.appendChild(el("small",null,sky||["build","sort","flow","drop","find"].indexOf(key)>=0?arcText("פּונקטן","points"):tr().gRight));stats.appendChild(scoreLine);
+ scoreLine.appendChild(el("small",null,sky||["build","sort","flow","drop","find"].indexOf(key)>=0||N2[key]?arcText("פּונקטן","points"):tr().gRight));stats.appendChild(scoreLine);
  if(unlocked)stats.appendChild(el("div","newPlane",arcText("אַ נייער פליגער! ","Plane unlocked! ")+arcText(unlocked[2],unlocked[3])));
  if(note)stats.appendChild(el("p",null,note));
  const facts=el("div","arcFacts");
@@ -111,6 +111,7 @@ function arcPaint(){
  return arcPaints[pick]&&arcTotal()>=arcPaints[pick][0]?pick:0;
 }
 function arcGrade(id,g,score){
+ if(g.n2)return g.n2stars||0;
  let target={mine:12,catch:g.goal||10,clockrun:12,match:20,build:10,family:8,sort:g.left||6,sky:9,flow:1600,drop:20,find:15}[id]||10;
  const done=id==="family"||id==="build"||id==="drop"||id==="find"?g.done:id==="sort"?Object.keys(g.filled||{}).length:id==="sky"?g.score:score;
  if(id==="sky"&&done===9)return 1+Number(g.stars>=8)+Number(g.stars>=16);
