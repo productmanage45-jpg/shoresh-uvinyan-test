@@ -168,6 +168,9 @@ function viewGames(){
   if(gSel==="build")return gameBuild();
   if(gSel==="family")return gameFamily();
   if(gSel==="sort")return gameSort();
+  if(gSel==="flow")return gameFlow();
+  if(gSel==="drop")return gameDrop();
+  if(gSel==="find")return gameFind();
   if(gSel==="climb")return (gSel=null,viewGames());   /* game removed - see below */
   /* i27: the game moved to דער פסוק. If gSel is still on it - he launched it
      there and then tapped over to this tab - drop it and draw the shelf, so
@@ -214,6 +217,9 @@ function viewGames(){
       of the four tiles cool. Not green, gold or orange: those three mean
       shoresh, eisan and shimush, and a boy reads letters by them. */
    ["sort",P_BRICK,tr().gSort,tr().gSortT,"linear-gradient(145deg,#FF7A6B,#D2323C)"],
+   ["flow",P_LINK,gameName("flow"),ngT("ציי אַ ליניע פון יעדן וואָרט\nצו זיין פאָר.","Draw a line from each word\nto its partner."),"linear-gradient(145deg,#2E86DE,#20BF6B)",1],
+   ["drop",P_STAR,gameName("drop"),ngT("לאָז דעם באַל פאַלן\nלעבן זיין פאָר.","Drop each ball\nnext to its partner."),"linear-gradient(145deg,#F7B731,#E84855)",1],
+   ["find",P_SPROUT,gameName("find"),ngT("געפין דעם שורש\nאין די אותיות.","Find the shoresh\nin the letters."),"linear-gradient(145deg,#0FB9B1,#8854D0)",1],
    ["pasuk",P_SCROLL,tr().gPasuk,tr().gPasukT,"linear-gradient(145deg,#FFB03A,#E0553B)"]
   ].forEach(g=>{
     if(fits.indexOf(g[0])<0)return;
@@ -224,9 +230,13 @@ function viewGames(){
     const ic=el("div","gi");ic.style.background=g[4];
     const sv=svg(shut?P_LOCK:g[1]);sv.setAttribute("fill","#fff");ic.appendChild(sv);
     /* GAME ART: each game has its own painted cover */
-    const cov=document.createElement("img");cov.className="gcov";cov.alt="";cov.loading="lazy";
-    cov.src=ART+"cover_"+g[0]+".webp";b.classList.add("hascov");
-    const cw=el("div","gcovw");cw.appendChild(cov);if(shut)cw.appendChild(ic);b.appendChild(cw);
+    /* the three new games have no painted cover yet (art comes from ChatGPT /
+       Pixabay, not drawn here) - they show their colored icon until it does */
+    const cw=el("div","gcovw"+(g[5]?" nocov":""));
+    if(g[5]){cw.style.background=g[4];cw.appendChild(ic);}
+    else{const cov=document.createElement("img");cov.className="gcov";cov.alt="";cov.loading="lazy";
+      cov.src=ART+"cover_"+g[0]+".webp";cw.appendChild(cov);if(shut)cw.appendChild(ic);}
+    b.classList.add("hascov");b.appendChild(cw);
     b.appendChild(el("div","gt",g[2]));
     b.appendChild(el("div","gs",splitLines(shut?tr().gLock:g[3])));
     if(shut){
@@ -294,10 +304,10 @@ function gameNow(topic){
    are left in the file as dead code for the sweep - nothing reaches them. */
 const GFITS={
   /* pasuk came off this list at i27 - it lives in דער פסוק now, not here */
-  words:  ["sky","mine","catch","clock","match"],
-  shoresh:["sky","mine","catch","clock","match","family"],
+  words:  ["sky","mine","catch","clock","match","flow","drop"],
+  shoresh:["sky","mine","catch","clock","match","family","flow","drop","find"],
   verb:   ["sky","mine","catch","clock","match","sort"],
-  affix:  ["sky","mine","catch","clock","match","build"],
+  affix:  ["sky","mine","catch","clock","match","build","flow","drop"],
   binyan: ["sky","mine","catch","clock","match","sort"],
   trop:   ["sky","mine","catch","clock","match","sort"]
 };
@@ -320,7 +330,9 @@ function pickGame(t){
 function gameName(g){
   return ({sky:skyName(),clockrun:tr().gClock,mine:(lang==="yi"?"די חושן־מינע":"The Choshen mine"),catch:tr().gCatch,clock:tr().gClock,match:tr().gMatch,
            build:tr().gBuild,family:tr().gFamily,sort:tr().gSort,pasuk:tr().gPasuk,
-           climb:tr().gClimb})[g]||"";
+           climb:tr().gClimb,
+           flow:(lang==="yi"?"ליניעס":"Lines"),drop:(lang==="yi"?"באַלעך":"Ball drop"),
+           find:(lang==="yi"?"שורש־זוכער":"Shoresh search")})[g]||"";
 }
 function topicName(t){
   return ({words:tr().tpWords,shoresh:tr().tpShoresh,affix:tr().tpAffix,

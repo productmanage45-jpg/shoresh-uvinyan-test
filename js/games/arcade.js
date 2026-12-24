@@ -69,6 +69,7 @@ function arcadeResult(key,score,note){
  const box=el("div","arcResult");
  const banner=el("div","arcBanner");
  if(sky){banner.append(skyScene(),skyCraft());}
+ else if(["flow","drop","find"].indexOf(key)>=0){banner.classList.add("nocov");}
  else {const im=el("img");im.src=ART+"cover_"+(key==="clockrun"?"clock":key)+".webp";im.alt="";banner.appendChild(im);}
  const stats=el("div","arcStats");
  const stars=el("div","arcStars");stars.setAttribute("aria-label",rating+"/3");
@@ -77,7 +78,7 @@ function arcadeResult(key,score,note){
  const title=el("h2",null,record?tr().gNewBest:rating===3?arcText("אויסגעצייכנט!","Excellent!"):arcText("דיין רעזולטאַט","Your score"));
  stats.appendChild(title);
  const scoreLine=el("div","arcTotal",String(score));
- scoreLine.appendChild(el("small",null,sky||key==="build"||key==="sort"?arcText("פּונקטן","points"):tr().gRight));stats.appendChild(scoreLine);
+ scoreLine.appendChild(el("small",null,sky||["build","sort","flow","drop","find"].indexOf(key)>=0?arcText("פּונקטן","points"):tr().gRight));stats.appendChild(scoreLine);
  if(unlocked)stats.appendChild(el("div","newPlane",arcText("אַ נייער פליגער! ","Plane unlocked! ")+arcText(unlocked[2],unlocked[3])));
  if(note)stats.appendChild(el("p",null,note));
  const facts=el("div","arcFacts");
@@ -94,7 +95,7 @@ function arcadeResult(key,score,note){
 
 /* Store just the high-water mark for each game alongside other personal bests.
    Replaying an easy round never adds a second copy of its stars. */
-const arcTitles=["sky","mine","clockrun","match","catch","family","sort","build"];
+const arcTitles=["sky","mine","clockrun","match","catch","family","sort","build","flow","drop","find"];
 const arcPaints=[
  [0,"#ff5135","רויט","Red"],
  [2,"#2485f4","בלוי","Blue"],
@@ -108,8 +109,8 @@ function arcPaint(){
  return arcPaints[pick]&&arcTotal()>=arcPaints[pick][0]?pick:0;
 }
 function arcGrade(id,g,score){
- let target={mine:12,catch:g.goal||10,clockrun:12,match:20,build:10,family:8,sort:g.left||6,sky:9}[id]||10;
- const done=id==="family"||id==="build"?g.done:id==="sort"?Object.keys(g.filled||{}).length:id==="sky"?g.score:score;
+ let target={mine:12,catch:g.goal||10,clockrun:12,match:20,build:10,family:8,sort:g.left||6,sky:9,flow:200,drop:20,find:15}[id]||10;
+ const done=id==="family"||id==="build"||id==="drop"||id==="find"?g.done:id==="sort"?Object.keys(g.filled||{}).length:id==="sky"?g.score:score;
  if(id==="sky"&&done===9)return 1+Number(g.stars>=8)+Number(g.stars>=16);
  if(id==="sky")return done>=3?1:0;
  return done>=target?3:done>=Math.ceil(target*.6)?2:done>=Math.min(3,Math.ceil(target*.3))?1:0;
