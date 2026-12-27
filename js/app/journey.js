@@ -22,9 +22,10 @@ const JSTAGES=[
   {a:15,b:15,en:"Endings arrive",           yi:"סופיות קומען",             intro:"e"},
   {a:16,b:16,en:"More endings",             yi:"נאָך סופיות"},
   {a:17,b:25,en:"All four together",        yi:"אַלע פיר צוזאַמען"},
-  {a:26,b:32,en:"4-letter words",           yi:"ווערטער מיט 4 אותיות",     intro:"w4"},
-  {a:33,b:37,en:"Every shoresh",            yi:"אַלע שרשים"},
-  {a:38,b:44,en:"2-letter words",           yi:"ווערטער מיט 2 אותיות",     intro:"w2"},
+  /* his call, 2026-12-27: 2- and 3-letter words come first together, so the
+     4-letter words now start at level 35 and the longer ones at 45 */
+  {a:26,b:34,en:"More short words",         yi:"נאָך קורצע ווערטער"},
+  {a:35,b:44,en:"4-letter words",           yi:"ווערטער מיט 4 אותיות",     intro:"w4"},
   {a:45,b:48,en:"Longer words",             yi:"לענגערע ווערטער"}
 ];
 const JBOSS_PASS=.9, JBOSS_Q=20;
